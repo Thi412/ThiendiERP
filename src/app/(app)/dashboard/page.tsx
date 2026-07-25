@@ -1,7 +1,9 @@
 import { getDashboardData } from "@/features/dashboard/queries";
+import { getMyDueActivities } from "@/features/activities/queries";
 import { PipelineSummaryCard } from "@/components/dashboard/pipeline-summary-card";
 import { LeadSummaryCard } from "@/components/dashboard/lead-summary-card";
 import { QuotationsAwaitingActionCard, RecentContractsCard } from "@/components/dashboard/pipeline-feeds";
+import { MyTasksCard } from "@/components/dashboard/my-tasks-card";
 
 /**
  * Business Dashboard — CRM Core phase, Milestone 1. Replaces the Phase 1
@@ -14,7 +16,7 @@ import { QuotationsAwaitingActionCard, RecentContractsCard } from "@/components/
  * Timeline projection (a later phase), per CRM_IMPLEMENTATION_PLAN.md.
  */
 export default async function DashboardPage() {
-  const data = await getDashboardData();
+  const [data, dueActivities] = await Promise.all([getDashboardData(), getMyDueActivities()]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -26,6 +28,7 @@ export default async function DashboardPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <PipelineSummaryCard summary={data.pipelineSummary} />
         <LeadSummaryCard summary={data.leadSummary} openTotal={data.openLeadsTotal} />
+        <MyTasksCard activities={dueActivities} />
         <QuotationsAwaitingActionCard quotations={data.quotationsAwaitingAction} />
         <RecentContractsCard contracts={data.recentContracts} />
       </div>

@@ -969,4 +969,70 @@ export interface Database {
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
+  activities: {
+    Tables: {
+      activities: {
+        Row: {
+          id: string;
+          company_id: string;
+          branch_id: string;
+          owner_type: string;
+          owner_id: string;
+          activity_type: "call" | "email" | "meeting" | "follow_up" | "note" | "task";
+          subject: string;
+          description: string | null;
+          due_at: string | null;
+          status: "pending" | "completed" | "cancelled";
+          assigned_to: string | null;
+          completed_at: string | null;
+          completed_by: string | null;
+          cancelled_reason: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          updated_by: string | null;
+          deleted_at: string | null;
+          deleted_by: string | null;
+        };
+        Insert: Partial<Database["activities"]["Tables"]["activities"]["Row"]> & {
+          company_id: string;
+          branch_id: string;
+          owner_type: string;
+          owner_id: string;
+          activity_type: "call" | "email" | "meeting" | "follow_up" | "note" | "task";
+          subject: string;
+        };
+        Update: Partial<Database["activities"]["Tables"]["activities"]["Row"]>;
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      create_activity: {
+        Args: {
+          p_owner_type: string;
+          p_owner_id: string;
+          p_activity_type: string;
+          p_subject: string;
+          p_description: string | null;
+          p_due_at: string | null;
+          p_company_id: string;
+          p_branch_id: string;
+          p_assigned_to: string | null;
+          p_correlation_id: string | null;
+        };
+        Returns: string;
+      };
+      complete_activity: { Args: { p_activity_id: string; p_correlation_id: string | null }; Returns: void };
+      cancel_activity: {
+        Args: { p_activity_id: string; p_reason: string; p_correlation_id: string | null };
+        Returns: void;
+      };
+      reassign_activity: {
+        Args: { p_activity_id: string; p_new_assigned_to: string; p_correlation_id: string | null };
+        Returns: void;
+      };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
 }

@@ -22,6 +22,8 @@ import { ChecklistCard } from "@/components/documents/checklist-card";
 import { OpportunityReassignForm } from "@/components/crm/opportunity-reassign-form";
 import { OpportunityNotesEditor, OpportunityCloseDateEditor } from "@/components/crm/opportunity-meta-editors";
 import { OpportunityStageHistory } from "@/components/crm/opportunity-stage-history";
+import { ActivitiesSection } from "@/components/activities/activities-section";
+import { getActivitiesForOwner } from "@/features/activities/queries";
 
 /**
  * Opportunity Detail — SRS-013/SRS-011 (amended) don't yet have a dedicated
@@ -48,6 +50,7 @@ export default async function OpportunityDetailPage({ params }: { params: Promis
     ? await getChecklistForOwner("immigration_case", immigrationCase.id)
     : null;
   const stageHistory = await getOpportunityStageHistory(id);
+  const activities = await getActivitiesForOwner("opportunity", id);
   const canReassign = await hasPermission("crm.opportunity.reassign");
   const assignableUsers = await getAssignableUsers();
   const assignedUser = assignableUsers.find((u) => u.id === opportunity.assignedTo);
@@ -128,6 +131,13 @@ export default async function OpportunityDetailPage({ params }: { params: Promis
           <OpportunityStageHistory events={stageHistory} />
         </CardContent>
       </Card>
+
+      <ActivitiesSection
+        ownerType="opportunity"
+        ownerId={id}
+        activities={activities}
+        revalidatePathTarget={`/crm/opportunities/${id}`}
+      />
 
       {invoice && (
         <section className="flex flex-col gap-4">

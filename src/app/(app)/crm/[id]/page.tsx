@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getLead, getOpportunityForLead, getAssignableUsers, getLeadActivityHistory } from "@/features/crm/queries";
+import { getActivitiesForOwner } from "@/features/activities/queries";
 import { LEAD_STATUS_LABEL, LEAD_STATUS_BADGE_VARIANT } from "@/features/crm/types";
 import { hasPermission } from "@/lib/auth/permissions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +10,7 @@ import { QualifyLeadButton } from "@/components/crm/qualify-lead-button";
 import { LeadReassignForm } from "@/components/crm/lead-reassign-form";
 import { LeadTagsEditor, LeadFollowUpEditor } from "@/components/crm/lead-meta-editors";
 import { LeadActivityTimeline } from "@/components/crm/lead-activity-timeline";
+import { ActivitiesSection } from "@/components/activities/activities-section";
 
 /**
  * Lead Detail — SRS-009 (amended). Completed this round (CRM Core phase,
@@ -26,10 +28,11 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
     notFound();
   }
 
-  const [opportunity, canReassign, activityEvents] = await Promise.all([
+  const [opportunity, canReassign, activityEvents, activities] = await Promise.all([
     getOpportunityForLead(id),
     hasPermission("crm.lead.reassign"),
     getLeadActivityHistory(id),
+    getActivitiesForOwner("lead", id),
   ]);
 
   const assignableUsers = canReassign ? await getAssignableUsers() : [];
@@ -93,6 +96,13 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
       ) : (
         <QualifyLeadButton leadId={lead.id} />
       )}
+
+      <ActivitiesSection
+        ownerType="lead"
+        ownerId={lead.id}
+        activities={activities}
+        revalidatePathTarget={`/crm/${id}`}
+      />
 
       <Card>
         <CardHeader>
