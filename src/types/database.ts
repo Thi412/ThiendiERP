@@ -233,6 +233,7 @@ export interface Database {
           next_retry_at: string | null;
           correlation_id: string | null;
           actor_id: string | null;
+          branch_id: string | null;
         };
         Insert: Partial<Database["core"]["Tables"]["domain_events"]["Row"]> & {
           aggregate_id: string;

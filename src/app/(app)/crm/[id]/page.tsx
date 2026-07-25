@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getLead, getOpportunityForLead, getAssignableUsers, getLeadActivityHistory } from "@/features/crm/queries";
+import { getLead, getOpportunityForLead, getAssignableUsers } from "@/features/crm/queries";
 import { getActivitiesForOwner } from "@/features/activities/queries";
+import { getTimeline } from "@/features/timeline/queries";
 import { LEAD_STATUS_LABEL, LEAD_STATUS_BADGE_VARIANT } from "@/features/crm/types";
 import { hasPermission } from "@/lib/auth/permissions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,16 +10,19 @@ import { Badge } from "@/components/ui/badge";
 import { QualifyLeadButton } from "@/components/crm/qualify-lead-button";
 import { LeadReassignForm } from "@/components/crm/lead-reassign-form";
 import { LeadTagsEditor, LeadFollowUpEditor } from "@/components/crm/lead-meta-editors";
-import { LeadActivityTimeline } from "@/components/crm/lead-activity-timeline";
 import { ActivitiesSection } from "@/components/activities/activities-section";
+import { TimelineSection } from "@/components/timeline/timeline-section";
 
 /**
  * Lead Detail — SRS-009 (amended). Completed this round (CRM Core phase,
- * Milestone 2): assigned consultant + reassignment, Tags, Next follow-up,
- * and an Activity history read from core.domain_events. The AI Copilot
- * Panel remains a structural stub (unchanged this milestone, per its own
- * explicit scope) — the layout shell already renders it globally
- * (components/layout/ai-copilot-panel.tsx), nothing added here.
+ * Milestone 2): assigned consultant + reassignment, Tags, Next follow-up.
+ * Its own single-purpose event history (LeadActivityTimeline) has been
+ * replaced by the generic Timeline Projection Engine (Milestone 5) —
+ * <TimelineSection aggregateType="lead" aggregateId={lead.id} /> renders
+ * identically to what LeadActivityTimeline showed, now shared with every
+ * other entity in the app instead of being Lead's own bespoke component.
+ * The AI Copilot Panel remains a structural stub (unchanged), rendered
+ * globally by the layout shell (components/layout/ai-copilot-panel.tsx).
  */
 export default async function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -28,15 +32,16 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
     notFound();
   }
 
-  const [opportunity, canReassign, activityEvents, activities] = await Promise.all([
+  const [opportunity, canReassign, activities, timelinePage] = await Promise.all([
     getOpportunityForLead(id),
     hasPermission("crm.lead.reassign"),
-    getLeadActivityHistory(id),
     getActivitiesForOwner("lead", id),
+    getTimeline("lead", id),
   ]);
 
-  const assignableUsers = canReassign ? await getAssignableUsers() : [];
+  const assignableUsers = await getAssignableUsers();
   const assignedUser = assignableUsers.find((u) => u.id === lead.assignedTo);
+  const actorNames = Object.fromEntries(assignableUsers.map((u) => [u.id, u.fullName ?? u.email]));
 
   return (
     <div className="flex flex-col gap-6">
@@ -104,14 +109,13 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         revalidatePathTarget={`/crm/${id}`}
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Activity History</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <LeadActivityTimeline events={activityEvents} />
-        </CardContent>
-      </Card>
+      <TimelineSection
+        aggregateType="lead"
+        aggregateId={lead.id}
+        initialEntries={timelinePage.entries}
+        initialCursor={timelinePage.nextCursor}
+        actorNames={actorNames}
+      />
 
       <Link href="/crm" className="text-small text-primary underline">
         ← Back to Leads

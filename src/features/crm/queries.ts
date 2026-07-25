@@ -223,45 +223,11 @@ export async function getAssignableUsers(): Promise<AssignableUser[]> {
   return (data ?? []).map((u) => ({ id: u.id, fullName: u.full_name, email: u.email }));
 }
 
-export interface LeadActivityEvent {
-  id: string;
-  eventName: string;
-  payload: Record<string, unknown>;
-  actorId: string | null;
-  createdAt: string;
-}
-
-/**
- * A Lead's activity history — CRM Core phase, Milestone 2. Deliberately
- * NOT the full event-sourced Opportunity Timeline (a later, paused
- * milestone per CRM_IMPLEMENTATION_PLAN.md) — this is a narrower,
- * self-contained read of `core.domain_events` filtered to one Lead's own
- * aggregate_id, made possible by migration 00000000000057's SELECT
- * policy fix. Relies on that same policy — if it is ever reverted, this
- * query (and the sequence-number computation every event publisher
- * depends on) both break identically.
- */
-export async function getLeadActivityHistory(leadId: string): Promise<LeadActivityEvent[]> {
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("domain_events")
-    .select("id, event_name, payload, actor_id, created_at")
-    .eq("aggregate_id", leadId)
-    .order("sequence_number", { ascending: false });
-
-  if (error) {
-    throw new Error(`Failed to load activity history: ${error.message}`);
-  }
-
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    eventName: row.event_name,
-    payload: row.payload as Record<string, unknown>,
-    actorId: row.actor_id,
-    createdAt: row.created_at,
-  }));
-}
+// LeadActivityEvent / getLeadActivityHistory() — superseded by the generic
+// Timeline Projection Engine (CRM Core phase, Milestone 5). See
+// features/timeline/queries.ts's getTimeline("lead", leadId) instead —
+// identical read, now shared with every other entity instead of being
+// Lead's own bespoke copy.
 
 export interface OpportunityListFilters {
   search?: string;
@@ -322,40 +288,6 @@ export async function getOpportunitiesList(filters: OpportunityListFilters = {})
   return { opportunities: (data ?? []).map(toOpportunity), totalCount: count ?? 0 };
 }
 
-export interface OpportunityStageEvent {
-  id: string;
-  eventName: string;
-  payload: Record<string, unknown>;
-  actorId: string | null;
-  createdAt: string;
-}
-
-/**
- * Stage history — CRM Core phase, Milestone 3. Same shape as
- * getLeadActivityHistory() (Milestone 2): a narrow, single-aggregate read
- * of core.domain_events, not the full Opportunity Timeline projection
- * (still a later, paused milestone). Relies on the same SELECT policy
- * fix (migration 00000000000057) Milestone 2 already required and
- * verified — no Event Infrastructure change needed for this milestone.
- */
-export async function getOpportunityStageHistory(opportunityId: string): Promise<OpportunityStageEvent[]> {
-  const supabase = await createClient();
-
-  const { data, error } = await supabase
-    .from("domain_events")
-    .select("id, event_name, payload, actor_id, created_at")
-    .eq("aggregate_id", opportunityId)
-    .order("sequence_number", { ascending: false });
-
-  if (error) {
-    throw new Error(`Failed to load stage history: ${error.message}`);
-  }
-
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    eventName: row.event_name,
-    payload: row.payload as Record<string, unknown>,
-    actorId: row.actor_id,
-    createdAt: row.created_at,
-  }));
-}
+// OpportunityStageEvent / getOpportunityStageHistory() — superseded by the
+// generic Timeline Projection Engine (CRM Core phase, Milestone 5). See
+// features/timeline/queries.ts's getTimeline("opportunity", opportunityId).

@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getOpportunity, getAssignableUsers, getOpportunityStageHistory } from "@/features/crm/queries";
+import { getOpportunity, getAssignableUsers } from "@/features/crm/queries";
 import { OPPORTUNITY_STATUS_LABEL, OPPORTUNITY_STATUS_BADGE_VARIANT } from "@/features/crm/types";
 import { getQuotationsForOpportunity } from "@/features/crm/quotations/queries";
 import { getContractForOpportunity } from "@/features/crm/contracts/queries";
@@ -21,9 +21,10 @@ import { ImmigrationCaseCard } from "@/components/immigration/immigration-case-c
 import { ChecklistCard } from "@/components/documents/checklist-card";
 import { OpportunityReassignForm } from "@/components/crm/opportunity-reassign-form";
 import { OpportunityNotesEditor, OpportunityCloseDateEditor } from "@/components/crm/opportunity-meta-editors";
-import { OpportunityStageHistory } from "@/components/crm/opportunity-stage-history";
 import { ActivitiesSection } from "@/components/activities/activities-section";
 import { getActivitiesForOwner } from "@/features/activities/queries";
+import { TimelineSection } from "@/components/timeline/timeline-section";
+import { getTimeline } from "@/features/timeline/queries";
 
 /**
  * Opportunity Detail — SRS-013/SRS-011 (amended) don't yet have a dedicated
@@ -49,11 +50,12 @@ export default async function OpportunityDetailPage({ params }: { params: Promis
   const caseChecklist = immigrationCase
     ? await getChecklistForOwner("immigration_case", immigrationCase.id)
     : null;
-  const stageHistory = await getOpportunityStageHistory(id);
+  const timelinePage = await getTimeline("opportunity", id);
   const activities = await getActivitiesForOwner("opportunity", id);
   const canReassign = await hasPermission("crm.opportunity.reassign");
   const assignableUsers = await getAssignableUsers();
   const assignedUser = assignableUsers.find((u) => u.id === opportunity.assignedTo);
+  const actorNames = Object.fromEntries(assignableUsers.map((u) => [u.id, u.fullName ?? u.email]));
 
   return (
     <div className="flex flex-col gap-6">
@@ -123,14 +125,13 @@ export default async function OpportunityDetailPage({ params }: { params: Promis
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Stage History</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <OpportunityStageHistory events={stageHistory} />
-        </CardContent>
-      </Card>
+      <TimelineSection
+        aggregateType="opportunity"
+        aggregateId={id}
+        initialEntries={timelinePage.entries}
+        initialCursor={timelinePage.nextCursor}
+        actorNames={actorNames}
+      />
 
       <ActivitiesSection
         ownerType="opportunity"
