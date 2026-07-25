@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * Design tokens — SRS-006 §3 (Color System), §28 (Design Tokens).
+ * HSL triplets (no hsl() wrapper) so Tailwind's hsl(var(--x)) pattern in
+ * tailwind.config.ts works directly. This is the ONLY place a raw color
+ * value should ever be written — components consume the Tailwind classes
+ * (bg-primary, text-danger, etc.), never a hex/hsl literal.
+ */
+:root {
+  --color-primary: 217 91% 45%; /* Blue 600 */
+  --color-success: 142 71% 35%; /* Green */
+  --color-warning: 32 95% 48%; /* Orange */
+  --color-danger: 0 72% 51%; /* Red */
+  --color-info: 199 89% 48%; /* Blue (info) */
+
+  --color-neutral-50: 0 0% 98%;
+  --color-neutral-100: 0 0% 95%;
+  --color-neutral-200: 0 0% 89%;
+  --color-neutral-500: 0 0% 55%;
+  --color-neutral-700: 0 0% 32%;
+  --color-neutral-900: 0 0% 13%;
+
+  --color-background: 0 0% 100%;
+  --color-foreground: 0 0% 13%;
+  --color-border: 0 0% 89%;
+
+  --font-body: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Dark Mode — SRS-006 §18, mandatory, wired from Phase 1 rather than
+   bolted on later. */
+.dark {
+  --color-background: 0 0% 9%;
+  --color-foreground: 0 0% 95%;
+  --color-border: 0 0% 20%;
+
+  --color-neutral-50: 0 0% 13%;
+  --color-neutral-100: 0 0% 16%;
+  --color-neutral-200: 0 0% 22%;
+  --color-neutral-500: 0 0% 60%;
+  --color-neutral-700: 0 0% 75%;
+  --color-neutral-900: 0 0% 92%;
+}
+
+body {
+  background-color: hsl(var(--color-background));
+  color: hsl(var(--color-foreground));
+}

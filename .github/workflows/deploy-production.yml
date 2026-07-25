@@ -1,0 +1,55 @@
+name: Deploy to Production
+
+# Phase 1 Implementation Plan, Workstream F: "prod deploy on tagged
+# release... no direct-to-prod pushes." Triggered only by a version tag
+# (v1.2.3-style), and gated by the `production` GitHub Environment's
+# required-reviewers protection rule — configure this once in
+# Settings -> Environments -> production -> Required reviewers. Without
+# that configuration this workflow will still run automatically on tag
+# push; WITH it, GitHub pauses the job until an approver confirms, which is
+# the actual manual gate the Implementation Plan calls for. This workflow
+# file cannot enforce that rule by itself — it's a repo setting, not YAML.
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production # <- the manual-approval gate lives here (repo Settings)
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Push database migrations to production
+        run: |
+          supabase link --project-ref "$SUPABASE_PROD_PROJECT_REF"
+          supabase db push
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_PROD_DB_PASSWORD }}
+
+      - name: Deploy Event Bus dispatcher Edge Function
+        run: supabase functions deploy event-dispatcher --project-ref "$SUPABASE_PROD_PROJECT_REF"
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROD_PROJECT_REF: ${{ secrets.SUPABASE_PROD_PROJECT_REF }}
+
+      - name: Deploy application to Vercel (production)
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          vercel-args: "--prod"
+
+      - name: Tag release outcome
+        if: always()
+        run: |
+          echo "Production deployment for ${{ github.ref_name }}: ${{ job.status }}"

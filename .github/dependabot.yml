@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # This exists directly because of a real finding during Phase 1: the
+  # initially-pinned next@14.2.15 had a known, publicly-disclosed security
+  # advisory that a plain `pnpm install` wouldn't have caught on its own —
+  # only checking npm's advisory data (which pnpm surfaces as an install-time
+  # warning, and Dependabot checks continuously) did. This keeps that check
+  # running automatically instead of depending on someone noticing a warning.
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    groups:
+      radix-ui:
+        patterns:
+          - "@radix-ui/*"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"

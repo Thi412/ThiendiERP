@@ -1,0 +1,53 @@
+import {
+  LayoutDashboard,
+  Users,
+  Briefcase,
+  KanbanSquare,
+  GraduationCap,
+  Plane,
+  Megaphone,
+  Wallet,
+  UserCog,
+  FileText,
+  Bot,
+  BarChart3,
+  Settings,
+} from "lucide-react";
+
+/**
+ * The full module list per SRS-006 §6 — every module is listed here from
+ * Phase 1 onward, even the ones with no functionality yet (they route to a
+ * shared "Coming Soon" placeholder, per SRS-002 §4's "Dashboard/module
+ * scaffolding exists before the module itself does" pattern). This is what
+ * makes Phase 2+ feel like "turning a module on" rather than "adding
+ * navigation" — the Phase 1 Implementation Plan's Workstream E goal.
+ */
+export interface NavItem {
+  label: string;
+  href: string;
+  icon: typeof LayoutDashboard;
+  /** Which Roadmap phase actually implements this module — shown as a hint on the placeholder page. */
+  phase: string;
+}
+
+export const NAV_ITEMS: NavItem[] = [
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, phase: "Phase 1 (this round)" },
+  // CRM Core (Phase 2) — split from a single "CRM" entry into its three
+  // real screens, per CRM_CORE_REVIEW.md's navigation finding: none of
+  // Leads/Opportunities/Pipeline were reachable from the sidebar except
+  // Leads itself, and Pipeline/Opportunities is one of this phase's own
+  // headline capabilities. Order matches the natural Lead -> Opportunity
+  // -> Pipeline reading of the funnel.
+  { label: "Leads", href: "/crm", icon: Users, phase: "Phase 2" },
+  { label: "Opportunities", href: "/crm/opportunities", icon: Briefcase, phase: "Phase 2" },
+  { label: "Pipeline", href: "/crm/pipeline", icon: KanbanSquare, phase: "Phase 2" },
+  { label: "Education", href: "/education", icon: GraduationCap, phase: "ContractSigned subscriber built (creates Student + Enrollments for education-type contracts); standalone module UI is Phase 3" },
+  { label: "Immigration", href: "/immigration", icon: Plane, phase: "ContractSigned subscriber built (creates Immigration Case for immigration-type contracts); standalone module UI is Phase 4" },
+  { label: "Finance", href: "/finance", icon: Wallet, phase: "ContractSigned subscriber built (creates Invoice + Payment Schedule); standalone module UI is Phase 5" },
+  { label: "HR", href: "/hr", icon: UserCog, phase: "Phase 6" },
+  { label: "AI Center", href: "/ai-center", icon: Bot, phase: "Phase 7" },
+  { label: "Marketing", href: "/marketing", icon: Megaphone, phase: "Phase 8" },
+  { label: "Reports", href: "/reports", icon: BarChart3, phase: "Phase 8" },
+  { label: "Documents", href: "/documents", icon: FileText, phase: "Phase 9" },
+  { label: "Settings", href: "/settings", icon: Settings, phase: "User/Role/Branch admin built (Workstream I, first slice); full SRS-024 scope is later phases" },
+];

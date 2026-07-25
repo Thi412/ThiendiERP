@@ -1,0 +1,143 @@
+name: CI
+
+# Phase 1 Workstream F — gates every PR before merge (CODING_STANDARDS.md
+# §10 Pull Request Checklist). Nothing reaches `main` without passing all
+# of this; `main` is what deploy-staging.yml deploys automatically.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------
+  # Fast, no-external-dependency checks. These alone should catch the
+  # overwhelming majority of mistakes, so they run first and in parallel
+  # with nothing else blocking them.
+  # ---------------------------------------------------------------------
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+
+  unit-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test
+
+  build:
+    runs-on: ubuntu-latest
+    needs: [lint, typecheck]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          # Dummy values — this build only needs to prove the app COMPILES.
+          # Nothing in this job talks to a real Supabase project.
+          NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321"
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: "build-time-placeholder"
+
+  # ---------------------------------------------------------------------
+  # Secret scanning — confirms Workstream A's ".env* is gitignored, never
+  # commit real credentials" rule is actually enforced, not just policy
+  # (Phase 1 Implementation Plan, Workstream F).
+  # ---------------------------------------------------------------------
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  # ---------------------------------------------------------------------
+  # E2E — the real end-to-end proof (Definition of Done, Phase 1
+  # Implementation Plan §1). Needs a full local Supabase stack (Postgres +
+  # GoTrue Auth + PostgREST), which `supabase start` provides via Docker —
+  # available on GitHub-hosted runners by default. This is the one job
+  # that could not be executed inside the sandbox this codebase was
+  # originally built in (no Docker available there); it runs for real here.
+  # ---------------------------------------------------------------------
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [lint, typecheck, unit-test]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "pnpm"
+      - run: pnpm install --frozen-lockfile
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Start local Supabase (Postgres + Auth + PostgREST via Docker)
+        run: supabase start
+
+      - name: Apply migrations + seed data
+        run: supabase db reset
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run E2E suite
+        run: pnpm test:e2e
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+          # `supabase start` prints these; in CI they're stable well-known
+          # local values for the default local stack, not secrets.
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.LOCAL_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.LOCAL_SUPABASE_SERVICE_ROLE_KEY }}
+          E2E_TEST_EMAIL: e2e-test@thiendi.dev
+          E2E_TEST_PASSWORD: ${{ secrets.E2E_TEST_PASSWORD }}
+          E2E_ADMIN_EMAIL: e2e-admin@thiendi.dev
+          E2E_CEO_EMAIL: e2e-ceo@thiendi.dev
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# production
+build/
+dist/
+
+# env files — never commit secrets (SECURITY_GUIDELINES.md)
+.env
+.env.local
+.env.*.local
+
+# supabase local
+supabase/.branches
+supabase/.temp
+
+# misc
+.DS_Store
+*.log
+coverage/
+.vscode/*
+!.vscode/extensions.json
+tsconfig.tsbuildinfo

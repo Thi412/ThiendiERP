@@ -1,0 +1,55 @@
+-- ============================================================================
+-- Migration 057: CRITICAL FIX — core.domain_events had no SELECT policy for
+-- `authenticated` at all.
+--
+-- DISCOVERED DURING MILESTONE 2 (CRM Core phase, Lead Management)
+-- verification, NOT a Milestone 2 feature — this is a pre-existing,
+-- previously-undetected defect in the Event Infrastructure (migration
+-- 00000000000009's original core.domain_events RLS setup), exposed for
+-- the first time only because this milestone's `LeadCreated` +
+-- `LeadReassigned` events are the first case in this codebase's entire
+-- history where a SINGLE aggregate receives MORE THAN ONE event from a
+-- SECURITY INVOKER (RLS-subject) publisher.
+--
+-- ROOT CAUSE: core.publish_domain_event() (migration 055) — and, it turns
+-- out, EVERY existing SECURITY INVOKER event publisher in this codebase
+-- (crm.qualify_lead(), documents.verify_checklist_item(),
+-- crm.mark_contract_signed()) — computes the next sequence_number via
+-- `SELECT COALESCE(MAX(sequence_number), 0) + 1 FROM core.domain_events
+-- WHERE aggregate_id = ...`. Because core.domain_events has never had a
+-- SELECT policy for `authenticated`, this SELECT silently returns ZERO
+-- ROWS under RLS (not an error) for every SECURITY INVOKER caller,
+-- meaning it ALWAYS computed sequence_number = 1, no matter how many
+-- events already existed for that aggregate. This was invisible until
+-- now purely by coincidence: every aggregate in this codebase's history
+-- happened to receive its first event from a SECURITY INVOKER publisher
+-- exactly once and never a second time (a Lead's only event was
+-- LeadQualified; a Checklist Instance's only event was
+-- ChecklistCompleted; a Contract's only event was ContractSigned) — so
+-- "always compute 1" was accidentally correct every single time, until a
+-- Lead could receive `LeadCreated` (seq 1) and then `LeadReassigned`
+-- (which should be seq 2, but was ALSO computed as 1, colliding with the
+-- existing row and raising `duplicate key value violates unique
+-- constraint "domain_events_aggregate_id_sequence_number_key"`).
+--
+-- THIS IS A CRITICAL, DATA-INTEGRITY-AFFECTING BUG: any future aggregate
+-- with more than one SECURITY-INVOKER-published event — including
+-- crm.qualify_lead() itself, the moment a Lead already has any prior
+-- event — would raise this same constraint violation and roll back the
+-- ENTIRE calling transaction, including whatever legitimate business
+-- action (Lead qualification, a Contract update, a Checklist
+-- verification) triggered it. This qualifies as the "critical bug" this
+-- phase's own rules require before touching frozen Event Infrastructure.
+--
+-- THE FIX: add a SELECT policy for `authenticated`, scoped by company —
+-- the same company-scoping pattern used by every other RLS-covered table
+-- in this codebase. This also happens to be a natural, minimal piece of
+-- infrastructure the future Opportunity Timeline (explicitly paused this
+-- phase) will need anyway — but it is added here because it is required
+-- for CORRECTNESS TODAY, not as advance work for that later milestone.
+-- ============================================================================
+
+create policy domain_events_select on core.domain_events
+  for select
+  to authenticated
+  using (company_id = core.current_company_id());
