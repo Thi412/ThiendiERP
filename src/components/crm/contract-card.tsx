@@ -5,7 +5,10 @@ import { useRouter } from "next/navigation";
 import type { Contract } from "@/features/crm/contracts/types";
 import { CONTRACT_STATUS_LABEL, CONTRACT_STATUS_BADGE_VARIANT } from "@/features/crm/contracts/types";
 import {
+  activateContract,
   approveContract,
+  cancelContract,
+  completeContract,
   sendContract,
   signContract,
   submitContractForApproval,
@@ -22,16 +25,20 @@ function formatCurrency(amount: number, currency: string) {
 }
 
 /**
- * Contract card — SRS-015 (amended). The endpoint of the canonical
- * lifecycle: draft -> pending_approval -> approved -> sent -> signed. Once
- * signed, this card has no further action — Finance/Education/Immigration
- * subscribing to ContractSigned (once those modules exist) is what happens
- * next, not anything CRM does here.
+ * Contract card — SRS-015 (amended). The canonical lifecycle: draft ->
+ * pending_approval -> approved -> sent -> signed -> active -> completed
+ * (activate/complete added in Milestone 7, Contract Lifecycle), or
+ * cancelled from any non-terminal status with a reason. Finance/
+ * Education/Immigration subscribing to ContractSigned is independent of
+ * this later lifecycle — activating/completing a Contract here has no
+ * effect on those subscribers, which already fired at the Signed step.
  */
 export function ContractCard({ contract, opportunityId }: { contract: Contract; opportunityId: string }) {
   const [isPending, startTransition] = useTransition();
   const [signing, setSigning] = useState(false);
   const [signedByName, setSignedByName] = useState("");
+  const [cancelling, setCancelling] = useState(false);
+  const [cancelReason, setCancelReason] = useState("");
   const { toast } = useToast();
   const router = useRouter();
 
@@ -95,6 +102,61 @@ export function ContractCard({ contract, opportunityId }: { contract: Contract; 
             Signed by {contract.signedByName} on {new Date(contract.signedAt!).toLocaleDateString()}. Finance/
             Education/Immigration will pick this up once those modules subscribe to <code>ContractSigned</code>.
           </p>
+        )}
+
+        {contract.status === "signed" && (
+          <Button
+            size="sm"
+            disabled={isPending}
+            onClick={() => runAction(() => activateContract(contract.id, opportunityId), "Contract activated")}
+            className="self-start"
+          >
+            Activate
+          </Button>
+        )}
+
+        {contract.status === "active" && (
+          <Button
+            size="sm"
+            disabled={isPending}
+            onClick={() => runAction(() => completeContract(contract.id, opportunityId), "Contract completed")}
+            className="self-start"
+          >
+            Mark Completed
+          </Button>
+        )}
+
+        {!["completed", "cancelled", "terminated"].includes(contract.status) && !cancelling && (
+          <Button size="sm" variant="outline" disabled={isPending} onClick={() => setCancelling(true)} className="self-start">
+            Cancel Contract
+          </Button>
+        )}
+
+        {cancelling && (
+          <div className="flex flex-col gap-2">
+            <textarea
+              value={cancelReason}
+              onChange={(e) => setCancelReason(e.target.value)}
+              placeholder="Reason for cancellation..."
+              rows={2}
+              className="rounded-md border border-border bg-background px-3 py-2 text-body outline-none focus:ring-2 focus:ring-primary"
+            />
+            <div className="flex gap-2">
+              <Button
+                size="sm"
+                variant="danger"
+                disabled={isPending || !cancelReason.trim()}
+                onClick={() =>
+                  runAction(() => cancelContract(contract.id, opportunityId, cancelReason), "Contract cancelled")
+                }
+              >
+                Confirm Cancellation
+              </Button>
+              <Button size="sm" variant="ghost" disabled={isPending} onClick={() => setCancelling(false)}>
+                Back
+              </Button>
+            </div>
+          </div>
         )}
 
         {contract.status === "draft" && (

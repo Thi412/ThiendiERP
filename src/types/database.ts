@@ -633,10 +633,22 @@ export interface Database {
       };
       approve_quotation: { Args: { p_quotation_id: string; p_correlation_id: string | null }; Returns: void };
       upsert_draft_contract: { Args: { p_opportunity_id: string; p_items: Json }; Returns: string };
-      submit_contract_for_approval: { Args: { p_contract_id: string }; Returns: void };
-      approve_contract: { Args: { p_contract_id: string }; Returns: void };
-      send_contract: { Args: { p_contract_id: string }; Returns: void };
-      mark_contract_signed: { Args: { p_contract_id: string; p_signed_by_name: string }; Returns: void };
+      submit_contract_for_approval: {
+        Args: { p_contract_id: string; p_correlation_id: string | null };
+        Returns: void;
+      };
+      approve_contract: { Args: { p_contract_id: string; p_correlation_id: string | null }; Returns: void };
+      send_contract: { Args: { p_contract_id: string; p_correlation_id: string | null }; Returns: void };
+      mark_contract_signed: {
+        Args: { p_contract_id: string; p_signed_by_name: string; p_correlation_id: string | null };
+        Returns: void;
+      };
+      activate_contract: { Args: { p_contract_id: string; p_correlation_id: string | null }; Returns: void };
+      complete_contract: { Args: { p_contract_id: string; p_correlation_id: string | null }; Returns: void };
+      cancel_contract: {
+        Args: { p_contract_id: string; p_reason: string; p_correlation_id: string | null };
+        Returns: void;
+      };
       update_opportunity_stage: {
         Args: { p_opportunity_id: string; p_new_status: string; p_correlation_id: string | null };
         Returns: void;
