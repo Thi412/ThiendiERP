@@ -621,9 +621,17 @@ export interface Database {
         };
         Returns: string;
       };
-      send_quotation: { Args: { p_quotation_id: string }; Returns: void };
-      accept_quotation: { Args: { p_quotation_id: string }; Returns: void };
-      reject_quotation: { Args: { p_quotation_id: string; p_reason: string }; Returns: void };
+      send_quotation: { Args: { p_quotation_id: string; p_correlation_id: string | null }; Returns: void };
+      accept_quotation: { Args: { p_quotation_id: string; p_correlation_id: string | null }; Returns: void };
+      reject_quotation: {
+        Args: { p_quotation_id: string; p_reason: string; p_correlation_id: string | null };
+        Returns: void;
+      };
+      submit_quotation_for_approval: {
+        Args: { p_quotation_id: string; p_correlation_id: string | null };
+        Returns: void;
+      };
+      approve_quotation: { Args: { p_quotation_id: string; p_correlation_id: string | null }; Returns: void };
       upsert_draft_contract: { Args: { p_opportunity_id: string; p_items: Json }; Returns: string };
       submit_contract_for_approval: { Args: { p_contract_id: string }; Returns: void };
       approve_contract: { Args: { p_contract_id: string }; Returns: void };

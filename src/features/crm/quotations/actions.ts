@@ -50,9 +50,48 @@ export async function createQuotation(input: CreateQuotationInput): Promise<Quot
   return { success: true, quotationId };
 }
 
+function freshCorrelationId(): string | null {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : null;
+}
+
+export async function submitQuotationForApproval(
+  quotationId: string,
+  opportunityId: string,
+): Promise<QuotationActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.schema("crm").rpc("submit_quotation_for_approval", {
+    p_quotation_id: quotationId,
+    p_correlation_id: freshCorrelationId(),
+  });
+
+  if (error) {
+    return { success: false, error: error.message };
+  }
+
+  revalidatePath(`/crm/opportunities/${opportunityId}`);
+  return { success: true };
+}
+
+export async function approveQuotation(quotationId: string, opportunityId: string): Promise<QuotationActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.schema("crm").rpc("approve_quotation", {
+    p_quotation_id: quotationId,
+    p_correlation_id: freshCorrelationId(),
+  });
+
+  if (error) {
+    return { success: false, error: error.message };
+  }
+
+  revalidatePath(`/crm/opportunities/${opportunityId}`);
+  return { success: true };
+}
+
 export async function sendQuotation(quotationId: string, opportunityId: string): Promise<QuotationActionResult> {
   const supabase = await createClient();
-  const { error } = await supabase.schema("crm").rpc("send_quotation", { p_quotation_id: quotationId });
+  const { error } = await supabase
+    .schema("crm")
+    .rpc("send_quotation", { p_quotation_id: quotationId, p_correlation_id: freshCorrelationId() });
 
   if (error) {
     return { success: false, error: error.message };
@@ -64,7 +103,9 @@ export async function sendQuotation(quotationId: string, opportunityId: string):
 
 export async function acceptQuotation(quotationId: string, opportunityId: string): Promise<QuotationActionResult> {
   const supabase = await createClient();
-  const { error } = await supabase.schema("crm").rpc("accept_quotation", { p_quotation_id: quotationId });
+  const { error } = await supabase
+    .schema("crm")
+    .rpc("accept_quotation", { p_quotation_id: quotationId, p_correlation_id: freshCorrelationId() });
 
   if (error) {
     return { success: false, error: error.message };
@@ -86,9 +127,11 @@ export async function rejectQuotation(
   }
 
   const supabase = await createClient();
-  const { error } = await supabase
-    .schema("crm")
-    .rpc("reject_quotation", { p_quotation_id: quotationId, p_reason: reason });
+  const { error } = await supabase.schema("crm").rpc("reject_quotation", {
+    p_quotation_id: quotationId,
+    p_reason: reason,
+    p_correlation_id: freshCorrelationId(),
+  });
 
   if (error) {
     return { success: false, error: error.message };

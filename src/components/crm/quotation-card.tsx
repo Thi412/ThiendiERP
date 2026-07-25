@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import type { Quotation } from "@/features/crm/quotations/types";
 import { QUOTATION_STATUS_LABEL, QUOTATION_STATUS_BADGE_VARIANT } from "@/features/crm/quotations/types";
-import { acceptQuotation, rejectQuotation, sendQuotation } from "@/features/crm/quotations/actions";
+import { acceptQuotation, rejectQuotation, sendQuotation, submitQuotationForApproval, approveQuotation } from "@/features/crm/quotations/actions";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -89,7 +89,43 @@ export function QuotationCard({ quotation, opportunityId }: { quotation: Quotati
           <p className="text-small text-danger">Rejected: {quotation.rejectedReason}</p>
         )}
 
-        {(quotation.status === "draft" || quotation.status === "approved") && (
+        {quotation.status === "draft" && (
+          <div className="flex gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={isPending}
+              onClick={() =>
+                runAction(
+                  () => submitQuotationForApproval(quotation.id, opportunityId),
+                  "Submitted for approval",
+                )
+              }
+            >
+              Submit for approval
+            </Button>
+            <Button
+              size="sm"
+              disabled={isPending}
+              onClick={() => runAction(() => sendQuotation(quotation.id, opportunityId), "Quotation sent")}
+            >
+              Send to customer
+            </Button>
+          </div>
+        )}
+
+        {quotation.status === "pending_approval" && (
+          <Button
+            size="sm"
+            disabled={isPending}
+            onClick={() => runAction(() => approveQuotation(quotation.id, opportunityId), "Quotation approved")}
+            className="self-start"
+          >
+            Approve
+          </Button>
+        )}
+
+        {quotation.status === "approved" && (
           <Button
             size="sm"
             disabled={isPending}
