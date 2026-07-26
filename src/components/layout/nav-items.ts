@@ -46,7 +46,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Immigration", href: "/immigration", icon: Plane, phase: "Case Management (List + Detail, status transitions, Checklist/Activities/Timeline integration) built — CRM Core Milestone 9; document generation, embassy correspondence tracking, and appointment scheduling remain later phases" },
   { label: "Finance", href: "/finance", icon: Wallet, phase: "Invoice/Payment/Revenue Dashboard (List + Detail, record_payment/cancel_invoice, Activities/Timeline integration) built — CRM Core Milestone 10; expense tracking, payroll, and general ledger remain later phases" },
   { label: "Partners", href: "/partners", icon: Handshake, phase: "Partner/University/Agreement management (List + Detail, commission rate, status lifecycle, Activities/Timeline integration) built — CRM Core Milestone 11" },
-  { label: "HR", href: "/hr", icon: UserCog, phase: "Phase 6" },
+  { label: "HR", href: "/hr", icon: UserCog, phase: "Departments/Leave/Performance Reviews built — CRM Core Milestone 13 (Employee/Role reuse core.users/core.roles from Phase 1, not duplicated here); payroll and recruitment remain later phases" },
   { label: "AI Center", href: "/ai-center", icon: Bot, phase: "Phase 7" },
   { label: "Marketing", href: "/marketing", icon: Megaphone, phase: "Campaign Management + Lead Attribution (UTM source/medium/campaign on Lead, Activities/Timeline integration) built — CRM Core Milestone 12; email automation, ad platform sync, and audience segmentation remain later phases" },
   { label: "Reports", href: "/reports", icon: BarChart3, phase: "Phase 8" },

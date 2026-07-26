@@ -1282,4 +1282,121 @@ export interface Database {
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
+  hr: {
+    Tables: {
+      departments: {
+        Row: {
+          id: string;
+          company_id: string;
+          branch_id: string;
+          name: string;
+          head_user_id: string | null;
+          status: "active" | "inactive";
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          updated_by: string | null;
+          deleted_at: string | null;
+          deleted_by: string | null;
+        };
+        Insert: Partial<Database["hr"]["Tables"]["departments"]["Row"]> & {
+          company_id: string;
+          branch_id: string;
+          name: string;
+        };
+        Update: Partial<Database["hr"]["Tables"]["departments"]["Row"]>;
+      };
+      leave_requests: {
+        Row: {
+          id: string;
+          company_id: string;
+          branch_id: string;
+          user_id: string;
+          leave_type: "annual" | "sick" | "unpaid" | "other";
+          start_date: string;
+          end_date: string;
+          reason: string | null;
+          status: "pending" | "approved" | "rejected" | "cancelled";
+          approved_by: string | null;
+          approved_at: string | null;
+          rejection_reason: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["hr"]["Tables"]["leave_requests"]["Row"]> & {
+          company_id: string;
+          branch_id: string;
+          user_id: string;
+          leave_type: "annual" | "sick" | "unpaid" | "other";
+          start_date: string;
+          end_date: string;
+        };
+        Update: Partial<Database["hr"]["Tables"]["leave_requests"]["Row"]>;
+      };
+      performance_reviews: {
+        Row: {
+          id: string;
+          company_id: string;
+          branch_id: string;
+          user_id: string;
+          reviewer_id: string;
+          review_period: string;
+          rating: number | null;
+          comments: string | null;
+          status: "draft" | "submitted" | "acknowledged";
+          acknowledged_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["hr"]["Tables"]["performance_reviews"]["Row"]> & {
+          company_id: string;
+          branch_id: string;
+          user_id: string;
+          reviewer_id: string;
+          review_period: string;
+        };
+        Update: Partial<Database["hr"]["Tables"]["performance_reviews"]["Row"]>;
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      create_department: {
+        Args: { p_name: string; p_head_user_id: string | null; p_company_id: string; p_branch_id: string; p_correlation_id: string | null };
+        Returns: string;
+      };
+      submit_leave_request: {
+        Args: {
+          p_leave_type: string;
+          p_start_date: string;
+          p_end_date: string;
+          p_reason: string | null;
+          p_company_id: string;
+          p_branch_id: string;
+          p_correlation_id: string | null;
+        };
+        Returns: string;
+      };
+      decide_leave_request: {
+        Args: { p_leave_id: string; p_approve: boolean; p_rejection_reason: string | null; p_correlation_id: string | null };
+        Returns: void;
+      };
+      cancel_leave_request: { Args: { p_leave_id: string; p_correlation_id: string | null }; Returns: void };
+      create_performance_review: {
+        Args: {
+          p_user_id: string;
+          p_review_period: string;
+          p_rating: number | null;
+          p_comments: string | null;
+          p_company_id: string;
+          p_branch_id: string;
+          p_correlation_id: string | null;
+        };
+        Returns: string;
+      };
+      submit_performance_review: { Args: { p_review_id: string; p_correlation_id: string | null }; Returns: void };
+      acknowledge_performance_review: { Args: { p_review_id: string; p_correlation_id: string | null }; Returns: void };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
 }
