@@ -1,10 +1,12 @@
 /**
- * Immigration domain types — the third module built entirely as a
- * ContractSigned event subscriber (SRS-020 §3.1). Same read-only shape as
- * features/finance/types.ts and features/education/types.ts: no Server
- * Actions create a Case here — that only happens inside
+ * Immigration domain types. Cases are created only inside
  * immigration.handle_contract_signed() (migration 035), called
- * exclusively by the Event Bus dispatcher.
+ * exclusively by the Event Bus dispatcher — never by a Server Action.
+ * Status transitions (Milestone 9, Immigration Case Management) ARE a
+ * real Server Action (immigration.update_case_status()) — a generic
+ * "move to any non-terminal status" transition (not a strict linear
+ * pipeline), since the exact legal visa-processing sequence is real
+ * business-process knowledge not assumed here.
  */
 
 export type CaseStatus =

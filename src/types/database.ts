@@ -845,7 +845,12 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>; // handle_contract_signed is service_role-only, never called from application code
+    Functions: {
+      update_case_status: {
+        Args: { p_case_id: string; p_new_status: string; p_reason: string | null; p_correlation_id: string | null };
+        Returns: void;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
