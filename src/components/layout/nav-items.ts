@@ -49,7 +49,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "HR", href: "/hr", icon: UserCog, phase: "Departments/Leave/Performance Reviews built — CRM Core Milestone 13 (Employee/Role reuse core.users/core.roles from Phase 1, not duplicated here); payroll and recruitment remain later phases" },
   { label: "AI Center", href: "/ai-center", icon: Bot, phase: "Phase 7" },
   { label: "Marketing", href: "/marketing", icon: Megaphone, phase: "Campaign Management + Lead Attribution (UTM source/medium/campaign on Lead, Activities/Timeline integration) built — CRM Core Milestone 12; email automation, ad platform sync, and audience segmentation remain later phases" },
-  { label: "Reports", href: "/reports", icon: BarChart3, phase: "Phase 8" },
+  { label: "Reports", href: "/reports", icon: BarChart3, phase: "KPI Dashboard/Funnel/Revenue/Student Conversion/Consultant Performance built — CRM Core Milestone 14; entirely read-only, no new schema, reuses each module's own RLS-scoped data exactly like the Business Dashboard (Milestone 1)" },
   { label: "Documents", href: "/documents", icon: FileText, phase: "Phase 9" },
   { label: "Settings", href: "/settings", icon: Settings, phase: "User/Role/Branch admin built (Workstream I, first slice); full SRS-024 scope is later phases" },
 ];
