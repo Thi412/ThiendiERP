@@ -445,6 +445,10 @@ export interface Database {
           notes: string | null;
           tags: string[];
           next_follow_up_at: string | null;
+          utm_source: string | null;
+          utm_medium: string | null;
+          utm_campaign: string | null;
+          campaign_id: string | null;
           created_at: string;
           updated_at: string;
           created_by: string | null;
@@ -605,6 +609,10 @@ export interface Database {
           p_notes: string | null;
           p_company_id: string;
           p_branch_id: string;
+          p_utm_source?: string | null;
+          p_utm_medium?: string | null;
+          p_utm_campaign?: string | null;
+          p_campaign_id?: string | null;
         };
         Returns: string;
       };
@@ -1213,6 +1221,61 @@ export interface Database {
       };
       update_agreement_status: {
         Args: { p_agreement_id: string; p_new_status: string; p_correlation_id: string | null };
+        Returns: void;
+      };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
+  marketing: {
+    Tables: {
+      campaigns: {
+        Row: {
+          id: string;
+          company_id: string;
+          branch_id: string;
+          name: string;
+          channel: "facebook" | "tiktok" | "google" | "email" | "event" | "referral" | "other";
+          utm_campaign: string | null;
+          status: "draft" | "active" | "paused" | "completed";
+          budget: number | null;
+          start_date: string | null;
+          end_date: string | null;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          updated_by: string | null;
+          deleted_at: string | null;
+          deleted_by: string | null;
+        };
+        Insert: Partial<Database["marketing"]["Tables"]["campaigns"]["Row"]> & {
+          company_id: string;
+          branch_id: string;
+          name: string;
+          channel: "facebook" | "tiktok" | "google" | "email" | "event" | "referral" | "other";
+        };
+        Update: Partial<Database["marketing"]["Tables"]["campaigns"]["Row"]>;
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      create_campaign: {
+        Args: {
+          p_name: string;
+          p_channel: string;
+          p_utm_campaign: string | null;
+          p_budget: number | null;
+          p_start_date: string | null;
+          p_end_date: string | null;
+          p_company_id: string;
+          p_branch_id: string;
+          p_correlation_id: string | null;
+        };
+        Returns: string;
+      };
+      update_campaign_status: {
+        Args: { p_campaign_id: string; p_new_status: string; p_correlation_id: string | null };
         Returns: void;
       };
     };

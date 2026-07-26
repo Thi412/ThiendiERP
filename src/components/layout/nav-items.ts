@@ -48,7 +48,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Partners", href: "/partners", icon: Handshake, phase: "Partner/University/Agreement management (List + Detail, commission rate, status lifecycle, Activities/Timeline integration) built — CRM Core Milestone 11" },
   { label: "HR", href: "/hr", icon: UserCog, phase: "Phase 6" },
   { label: "AI Center", href: "/ai-center", icon: Bot, phase: "Phase 7" },
-  { label: "Marketing", href: "/marketing", icon: Megaphone, phase: "Phase 8" },
+  { label: "Marketing", href: "/marketing", icon: Megaphone, phase: "Campaign Management + Lead Attribution (UTM source/medium/campaign on Lead, Activities/Timeline integration) built — CRM Core Milestone 12; email automation, ad platform sync, and audience segmentation remain later phases" },
   { label: "Reports", href: "/reports", icon: BarChart3, phase: "Phase 8" },
   { label: "Documents", href: "/documents", icon: FileText, phase: "Phase 9" },
   { label: "Settings", href: "/settings", icon: Settings, phase: "User/Role/Branch admin built (Workstream I, first slice); full SRS-024 scope is later phases" },
