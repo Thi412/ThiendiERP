@@ -1,15 +1,22 @@
-# Thiên Di OS — Phase 1 (complete) + Phase 2 Core CRM (complete) + Finance/Education/Immigration subscribers + Settings (SRS-024 complete) + SRS-026 Document Checklist Engine (frozen platform component) + **CRM Core v1.0 (frozen)**
+# Thiên Di OS — **ERP v1.0 (complete)**
 
-**Tagged `crm-core-v1.0`.** CRM Core — Dashboard, Lead Management,
-Opportunity Management — is now a stable, reviewed, frozen baseline. See
-`CHANGELOG.md` for the full release entry and `docs/crm-core/` for the
-gap analysis, implementation plan, three milestone reports, and the final
-10-point review (`CRM_CORE_REVIEW.md`) that cleared it for freeze. The
-Document Checklist Engine (SRS-026) was frozen as its own stable platform
-component in an earlier round, after a dedicated production-readiness
-security and architecture audit (`docs/checklist-engine/`) found and
-fixed two real Critical issues (a cross-tenant data-isolation
-vulnerability and a checklist-completion concurrency bug) — see that
+**Tagged `erp-v1.0`.** The full roadmap is complete: Platform Foundation,
+CRM Core (frozen as `crm-core-v1.0` — Dashboard, Lead Management,
+Opportunity Management), the Activities and Timeline Engines, and ten
+further continuous milestones — Quotation Management, Contract
+Lifecycle, Student Management, Immigration Case Management, Finance
+Foundation, Partner & University Management, Marketing CRM, HR
+Foundation, Reporting & BI, and the Automation Center. See
+`CHANGELOG.md` for the full `erp-v1.0` entry (every milestone's own
+summary, including every real bug found and fixed along the way) and
+`docs/crm-core/` for the CRM Core-specific gap analysis, implementation
+plan, milestone reports, and the 10-point review (`CRM_CORE_REVIEW.md`)
+that cleared that portion for freeze. The Document Checklist Engine
+(SRS-026) was frozen as its own stable platform component in an earlier
+round, after a dedicated production-readiness security and architecture
+audit (`docs/checklist-engine/`) found and fixed two real Critical issues
+(a cross-tenant data-isolation vulnerability and a checklist-completion
+concurrency bug) — see that
 audit's own documents for detail. It follows `PROJECT_DOCUMENTATION.md`
 v2.0 and SRS-001 through SRS-025, plus SRS-026
 (SRS-003/007/008/009/010/011/013/014/015/016/017/019/020/024 as amended).
@@ -20,7 +27,7 @@ v2.0 and SRS-001 through SRS-025, plus SRS-026
 - **CRM Core v1.0 (frozen, tagged `crm-core-v1.0`)**: Dashboard, Lead Management (reassignment, Tags, Next Follow-up, event-sourced Activity History, full search/filter/sort/pagination), Opportunity Management (the same reassignment/audit/event pattern, Stage History, Notes, Expected Close Date, a new searchable List with Table + read-only Kanban views alongside the existing interactive Pipeline Board) — see `docs/crm-core/` for the gap analysis, implementation plan, three milestone reports, and the `CRM_CORE_REVIEW.md` that cleared it for freeze. Two real Critical bugs were found and fixed along the way (a codebase-wide `core.domain_events` RLS gap, and an Opportunity stage-transition concurrency race) — both detailed in `CHANGELOG.md`. The sidebar's CRM navigation was expanded from one entry to four (Dashboard/Leads/Opportunities/Pipeline, each independently highlighted) as the one fix the review required before freeze.
 - Next.js 14 (App Router) + TypeScript strict-mode scaffold
 - Supabase client setup (browser, server, and a deliberately-restricted service-role client)
-- Database schema-per-module: `core`, `audit`, `ai`, `crm`, `finance`, `education`, `immigration`, `documents` (58 migrations, `supabase/migrations/`)
+- Database schema-per-module: `core`, `audit`, `ai`, `crm`, `finance`, `education`, `immigration`, `documents`, `activities`, `timeline`-reads-from-`core`, `partners`, `marketing`, `hr`, `automation` (83 migrations, `supabase/migrations/`)
 - The canonical four-layer RLS strategy (PROJECT_DOCUMENTATION.md §9), piloted fully on `core.users`
 - The `current_user_context()` mechanism (SQL + TypeScript) every future module must reuse
 - The transactional outbox Event Bus (`core.domain_events`), a working publisher (`core.assign_user_role()`), and a dispatcher Edge Function with retry/backoff/dead-letter/idempotency
@@ -91,7 +98,7 @@ supabase link --project-ref <your-dev-project-ref>
 supabase db push
 ```
 
-This applies all 58 migrations in `supabase/migrations/` in order. **Read
+This applies all 83 migrations in `supabase/migrations/` in order. **Read
 migration `00000000000011_schema_grants.sql`'s header comment** — it
 documents an important, easy-to-miss fact about Supabase: custom schemas
 (`core`, `ai`, `audit`) do **not** automatically get the same

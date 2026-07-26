@@ -6,6 +6,84 @@ didn't start one until the `crm-core-v1.0` tag, so everything before that
 is summarized as a single retrospective entry rather than reconstructed
 commit-by-commit.
 
+## [erp-v1.0] — Full ERP roadmap complete
+
+**Tagged `erp-v1.0`.** Continuing directly from `crm-core-v1.0` (Milestones
+1-5: Platform Foundation, CRM Core, Activities Engine, Timeline Engine),
+Milestones 6-15 were built continuously, each with its own real
+PostgreSQL verification (including concurrency tests wherever a
+FOR UPDATE lock mattered), TypeScript, UI, and regression pass before
+moving to the next: 83 migrations total, 15 schemas, 39 routes.
+
+### Milestone 6 — Quotation Management
+Approval workflow (`submit_quotation_for_approval`/`approve_quotation`).
+Found and fixed a real gap: `accept_quotation()` had no explicit
+permission check at all, unlike its siblings.
+
+### Milestone 7 — Contract Lifecycle
+`activate_contract()`/`complete_contract()`/`cancel_contract()`.
+`expired`/`terminated` deliberately left unwired — no real business
+trigger was specified for them. Found and fixed: `mark_contract_signed()`
+predated the `correlation_id`/`actor_id` convention entirely.
+
+### Milestone 8 — Student Management
+First real Student mutation (`update_student_status`). Added
+`StudentEnrolled` — Education's own subscriber had never published an
+event of its own. First proof Checklist/Activities/Timeline generalize to
+a third module.
+
+### Milestone 9 — Immigration Case Management
+First real Case mutation. Deliberately generic, non-linear status
+transitions — the real visa-processing sequence is business-process
+knowledge this codebase does not have and should not guess at.
+
+### Milestone 10 — Finance Foundation
+`record_payment()`/`cancel_invoice()`. Found and fixed a real gap:
+`finance.invoices` had no `UPDATE` RLS policy at all — `SELECT ... FOR
+UPDATE` silently returned "not found" under RLS with no policy present.
+Verified with a genuine concurrent-payment race test.
+
+### Milestone 11 — Partner & University Management
+A genuinely new module (`partners` schema) — Partners, Universities,
+Agreements, a flat commission rate per Agreement (no invented tiering).
+
+### Milestone 12 — Marketing CRM
+Campaigns + Lead Attribution via additive UTM/`campaign_id` columns on
+`crm.leads` (not a separate attribution table). Found and fixed: sales
+roles had no way to see Campaigns to attribute a Lead to one.
+
+### Milestone 13 — HR Foundation
+Departments, Leave (request/approve/reject/cancel), Performance Reviews
+(draft/submitted/acknowledged, with draft-stage privacy from the
+reviewee). "Employee" and "Role" were **not** rebuilt — `core.users` and
+`core.roles`/`core.permissions` already covered both since Phase 1.
+
+### Milestone 14 — Reporting & BI
+KPI Dashboard, Funnel, Revenue, Student Conversion, Consultant
+Performance — entirely read-only, no new schema, same design principle
+as the original Business Dashboard (Milestone 1).
+
+### Milestone 15 — Automation Center
+Event-triggered rules. Task/Reminder automation are real, working
+features. Email automation stops at an honest point — no email provider
+is configured anywhere in this codebase, so `send_email` rules queue to
+an outbox and never claim to have been sent; wiring a real provider
+(Resend/SendGrid/SES) is flagged as the one remaining decision, not
+guessed at. Found and fixed two real bugs: the automation processor
+called a human-permission-gated function from a no-session system
+context (fixed by inserting directly, matching every ContractSigned
+handler's own pattern), and it was missing the idempotency check every
+other subscriber is required to have.
+
+### Cross-cutting pattern, held throughout
+Every new mutation function across all ten milestones: explicit internal
+permission check (never RLS alone), `FOR UPDATE` row locking applied
+proactively (not discovered via a race condition, the way the Checklist
+Engine's own bug originally was), and `core.publish_domain_event()` with
+`correlation_id`/`actor_id`/`branch_id` threaded through from the start.
+
+---
+
 ## [crm-core-v1.0] — CRM Core frozen
 
 **The first internally-tagged milestone.** CRM Core (Dashboard, Lead
