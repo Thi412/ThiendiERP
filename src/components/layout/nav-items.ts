@@ -12,6 +12,7 @@ import {
   FileText,
   Bot,
   BarChart3,
+  Zap,
   Settings,
 } from "lucide-react";
 
@@ -51,5 +52,6 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Marketing", href: "/marketing", icon: Megaphone, phase: "Campaign Management + Lead Attribution (UTM source/medium/campaign on Lead, Activities/Timeline integration) built — CRM Core Milestone 12; email automation, ad platform sync, and audience segmentation remain later phases" },
   { label: "Reports", href: "/reports", icon: BarChart3, phase: "KPI Dashboard/Funnel/Revenue/Student Conversion/Consultant Performance built — CRM Core Milestone 14; entirely read-only, no new schema, reuses each module's own RLS-scoped data exactly like the Business Dashboard (Milestone 1)" },
   { label: "Documents", href: "/documents", icon: FileText, phase: "Phase 9" },
+  { label: "Automation", href: "/automation", icon: Zap, phase: "Event-triggered Task/Reminder automation built and working (creates real Activities); Email automation queues to an outbox honestly — no provider configured, wiring one is a remaining decision — CRM Core Milestone 15" },
   { label: "Settings", href: "/settings", icon: Settings, phase: "User/Role/Branch admin built (Workstream I, first slice); full SRS-024 scope is later phases" },
 ];

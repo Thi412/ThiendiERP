@@ -34,6 +34,15 @@ interface DomainEventRow {
   event_name: string;
   payload: Record<string, unknown>;
   attempt_count: number;
+  // Added for Automation Center (Milestone 15) — automationSubscriber()
+  // needs the real company_id/branch_id/actor_id columns (migration
+  // 061's security patch, migration 055's foundation), since most event
+  // payloads — unlike ContractSigned's own, which happens to carry
+  // company_id/branch_id in its JSON for its own subscribers' purposes —
+  // don't include these fields in their payload JSON at all.
+  company_id: string | null;
+  branch_id: string | null;
+  actor_id: string | null;
 }
 
 type SubscriberHandler = (
@@ -214,7 +223,54 @@ const SUBSCRIBER_REGISTRY: Record<string, Array<{ subscriberName: string; handle
       },
     },
   ],
+
+  // Automation Center (Milestone 15) — a single generic handler,
+  // automation.process_event(), registered once per event_name a Rule
+  // could plausibly trigger on. Unlike ContractSigned's module-specific
+  // handlers above, this ONE Postgres function serves every automation
+  // Rule regardless of action_type (create_task/create_reminder/
+  // send_email) — the branching lives inside that function, not here.
+  // Its own idempotency check is automation.processed_events (migration
+  // 083), keyed by (event_id, "automation.rule_processor"), the same
+  // shape every other subscriber's own table already uses. Adding a new
+  // trigger event later means adding one more key here with the same
+  // three-line handler — never a change to process_event() itself for
+  // that.
+  LeadCreated: [automationSubscriber("automation.lead_created")],
+  OpportunityStageChanged: [automationSubscriber("automation.opportunity_stage_changed")],
+  OpportunityWon: [automationSubscriber("automation.opportunity_won")],
+  StudentEnrolled: [automationSubscriber("automation.student_enrolled")],
+  ImmigrationCaseOpened: [automationSubscriber("automation.immigration_case_opened")],
 };
+
+/**
+ * Builds one automation.process_event() subscriber entry — factored out
+ * since every trigger event above calls the identical RPC with only the
+ * event's own fields threaded through; this is not a new dispatch
+ * mechanism, just avoiding five copy-pasted 15-line handlers that differ
+ * in nothing but which key they're registered under.
+ */
+function automationSubscriber(subscriberName: string): { subscriberName: string; handler: SubscriberHandler } {
+  return {
+    subscriberName,
+    handler: async (event, supabase) => {
+      const { error } = await supabase.schema("automation").rpc("process_event", {
+        p_event_id: event.id,
+        p_event_name: event.event_name,
+        p_aggregate_id: event.aggregate_id,
+        p_aggregate_type: event.aggregate_type,
+        p_payload: event.payload,
+        p_company_id: event.company_id,
+        p_branch_id: event.branch_id,
+        p_actor_id: event.actor_id,
+      });
+
+      if (error) {
+        throw new Error(`automation.process_event failed: ${error.message}`);
+      }
+    },
+  };
+}
 
 Deno.serve(async (_req) => {
   const supabase = createClient(
@@ -225,7 +281,7 @@ Deno.serve(async (_req) => {
 
   const { data: events, error } = await supabase
     .from("domain_events")
-    .select("id, aggregate_id, aggregate_type, event_name, payload, attempt_count")
+    .select("id, aggregate_id, aggregate_type, event_name, payload, attempt_count, company_id, branch_id, actor_id")
     .is("dispatched_at", null)
     .or("next_retry_at.is.null,next_retry_at.lte." + new Date().toISOString())
     .order("created_at", { ascending: true })

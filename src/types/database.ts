@@ -1399,4 +1399,84 @@ export interface Database {
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
+  automation: {
+    Tables: {
+      rules: {
+        Row: {
+          id: string;
+          company_id: string;
+          branch_id: string;
+          name: string;
+          trigger_event: string;
+          action_type: "create_task" | "create_reminder" | "send_email";
+          action_config: Json;
+          status: "active" | "inactive";
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          updated_by: string | null;
+          deleted_at: string | null;
+          deleted_by: string | null;
+        };
+        Insert: Partial<Database["automation"]["Tables"]["rules"]["Row"]> & {
+          company_id: string;
+          branch_id: string;
+          name: string;
+          trigger_event: string;
+          action_type: "create_task" | "create_reminder" | "send_email";
+        };
+        Update: Partial<Database["automation"]["Tables"]["rules"]["Row"]>;
+      };
+      execution_log: {
+        Row: {
+          id: string;
+          rule_id: string;
+          triggered_by_event_id: string | null;
+          status: "success" | "failed" | "skipped";
+          details: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["automation"]["Tables"]["execution_log"]["Row"]> & {
+          rule_id: string;
+          status: "success" | "failed" | "skipped";
+        };
+        Update: Partial<Database["automation"]["Tables"]["execution_log"]["Row"]>;
+      };
+      email_outbox: {
+        Row: {
+          id: string;
+          rule_id: string | null;
+          company_id: string;
+          recipient: string | null;
+          subject: string | null;
+          body: string | null;
+          status: "queued" | "sent" | "failed";
+          created_at: string;
+        };
+        Insert: Partial<Database["automation"]["Tables"]["email_outbox"]["Row"]> & { company_id: string };
+        Update: Partial<Database["automation"]["Tables"]["email_outbox"]["Row"]>;
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      create_rule: {
+        Args: {
+          p_name: string;
+          p_trigger_event: string;
+          p_action_type: string;
+          p_action_config: Json;
+          p_company_id: string;
+          p_branch_id: string;
+          p_correlation_id: string | null;
+        };
+        Returns: string;
+      };
+      toggle_rule: {
+        Args: { p_rule_id: string; p_new_status: string; p_correlation_id: string | null };
+        Returns: void;
+      };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
 }
