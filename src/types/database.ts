@@ -1082,4 +1082,141 @@ export interface Database {
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
+  partners: {
+    Tables: {
+      partners: {
+        Row: {
+          id: string;
+          company_id: string;
+          branch_id: string;
+          partner_type: "agent" | "referral_source" | "affiliate" | "other";
+          name: string;
+          contact_name: string | null;
+          contact_email: string | null;
+          contact_phone: string | null;
+          status: "active" | "inactive";
+          default_commission_rate: number;
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          updated_by: string | null;
+          deleted_at: string | null;
+          deleted_by: string | null;
+        };
+        Insert: Partial<Database["partners"]["Tables"]["partners"]["Row"]> & {
+          company_id: string;
+          branch_id: string;
+          partner_type: "agent" | "referral_source" | "affiliate" | "other";
+          name: string;
+        };
+        Update: Partial<Database["partners"]["Tables"]["partners"]["Row"]>;
+      };
+      universities: {
+        Row: {
+          id: string;
+          company_id: string;
+          branch_id: string;
+          name: string;
+          country: string | null;
+          website: string | null;
+          contact_name: string | null;
+          contact_email: string | null;
+          contact_phone: string | null;
+          status: "active" | "inactive";
+          notes: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          updated_by: string | null;
+          deleted_at: string | null;
+          deleted_by: string | null;
+        };
+        Insert: Partial<Database["partners"]["Tables"]["universities"]["Row"]> & {
+          company_id: string;
+          branch_id: string;
+          name: string;
+        };
+        Update: Partial<Database["partners"]["Tables"]["universities"]["Row"]>;
+      };
+      agreements: {
+        Row: {
+          id: string;
+          company_id: string;
+          branch_id: string;
+          partner_id: string | null;
+          university_id: string | null;
+          title: string;
+          commission_rate: number;
+          start_date: string;
+          end_date: string | null;
+          status: "draft" | "active" | "expired" | "terminated";
+          terms: string | null;
+          created_at: string;
+          updated_at: string;
+          created_by: string | null;
+          updated_by: string | null;
+          deleted_at: string | null;
+          deleted_by: string | null;
+        };
+        Insert: Partial<Database["partners"]["Tables"]["agreements"]["Row"]> & {
+          company_id: string;
+          branch_id: string;
+          title: string;
+          start_date: string;
+        };
+        Update: Partial<Database["partners"]["Tables"]["agreements"]["Row"]>;
+      };
+    };
+    Views: Record<string, never>;
+    Functions: {
+      create_partner: {
+        Args: {
+          p_partner_type: string;
+          p_name: string;
+          p_contact_name: string | null;
+          p_contact_email: string | null;
+          p_contact_phone: string | null;
+          p_default_commission_rate: number;
+          p_company_id: string;
+          p_branch_id: string;
+          p_correlation_id: string | null;
+        };
+        Returns: string;
+      };
+      create_university: {
+        Args: {
+          p_name: string;
+          p_country: string | null;
+          p_website: string | null;
+          p_contact_email: string | null;
+          p_company_id: string;
+          p_branch_id: string;
+          p_correlation_id: string | null;
+        };
+        Returns: string;
+      };
+      create_agreement: {
+        Args: {
+          p_partner_id: string | null;
+          p_university_id: string | null;
+          p_title: string;
+          p_commission_rate: number;
+          p_start_date: string;
+          p_end_date: string | null;
+          p_terms: string | null;
+          p_company_id: string;
+          p_branch_id: string;
+          p_correlation_id: string | null;
+        };
+        Returns: string;
+      };
+      update_agreement_status: {
+        Args: { p_agreement_id: string; p_new_status: string; p_correlation_id: string | null };
+        Returns: void;
+      };
+    };
+    Enums: Record<string, never>;
+    CompositeTypes: Record<string, never>;
+  };
 }
