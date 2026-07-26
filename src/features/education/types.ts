@@ -1,9 +1,11 @@
 /**
- * Education domain types — the second module built entirely as a
- * ContractSigned event subscriber (SRS-017 §2a, amended). Same read-only
- * shape as features/finance/types.ts: no Server Actions create a Student
- * here — that only happens inside education.handle_contract_signed()
- * (migration 031), called exclusively by the Event Bus dispatcher.
+ * Education domain types. Students are created only inside
+ * education.handle_contract_signed() (migration 031), called exclusively
+ * by the Event Bus dispatcher — never by a Server Action. Status
+ * transitions (Milestone 8, Student Management) ARE a real Server Action
+ * (education.update_student_status()), the first mutation this module
+ * ever gained beyond its original read-only ContractSigned-subscriber
+ * shape.
  */
 
 export type StudentStatus = "enrolled" | "active" | "completed" | "withdrawn";
