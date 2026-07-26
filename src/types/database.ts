@@ -737,7 +737,23 @@ export interface Database {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>; // handle_contract_signed is service_role-only, never called from application code
+    Functions: {
+      record_payment: {
+        Args: {
+          p_invoice_id: string;
+          p_amount: number;
+          p_method: string;
+          p_reference: string | null;
+          p_payment_schedule_id: string | null;
+          p_correlation_id: string | null;
+        };
+        Returns: string;
+      };
+      cancel_invoice: {
+        Args: { p_invoice_id: string; p_reason: string; p_correlation_id: string | null };
+        Returns: void;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

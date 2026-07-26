@@ -43,7 +43,7 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Pipeline", href: "/crm/pipeline", icon: KanbanSquare, phase: "Phase 2" },
   { label: "Education", href: "/education", icon: GraduationCap, phase: "Student Management (List + Detail, status transitions, Checklist/Activities/Timeline integration) built — CRM Core Milestone 8; attendance/assessments/certificates/course catalog remain later phases" },
   { label: "Immigration", href: "/immigration", icon: Plane, phase: "Case Management (List + Detail, status transitions, Checklist/Activities/Timeline integration) built — CRM Core Milestone 9; document generation, embassy correspondence tracking, and appointment scheduling remain later phases" },
-  { label: "Finance", href: "/finance", icon: Wallet, phase: "ContractSigned subscriber built (creates Invoice + Payment Schedule); standalone module UI is Phase 5" },
+  { label: "Finance", href: "/finance", icon: Wallet, phase: "Invoice/Payment/Revenue Dashboard (List + Detail, record_payment/cancel_invoice, Activities/Timeline integration) built — CRM Core Milestone 10; expense tracking, payroll, and general ledger remain later phases" },
   { label: "HR", href: "/hr", icon: UserCog, phase: "Phase 6" },
   { label: "AI Center", href: "/ai-center", icon: Bot, phase: "Phase 7" },
   { label: "Marketing", href: "/marketing", icon: Megaphone, phase: "Phase 8" },

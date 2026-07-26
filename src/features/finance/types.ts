@@ -1,11 +1,10 @@
 /**
- * Finance domain types — the first module built entirely as a
- * ContractSigned event subscriber (SRS-016 §2a, amended). There are no
- * Server Actions in this module for creating Invoices — that only ever
- * happens inside finance.handle_contract_signed() (migration 026), called
- * exclusively by the Event Bus dispatcher under the service_role key. This
- * module's application code is read-only (queries.ts) plus recording a
- * Payment, which IS a legitimate human action.
+ * Finance domain types. Invoices are created only inside
+ * finance.handle_contract_signed() (migration 026), called exclusively
+ * by the Event Bus dispatcher. finance.record_payment()/
+ * finance.cancel_invoice() (Milestone 10, Finance Foundation) are this
+ * module's first real mutations — a Payment IS a legitimate human action,
+ * unlike Invoice creation itself.
  */
 
 export type InvoiceStatus = "issued" | "partially_paid" | "paid" | "overdue" | "cancelled";
@@ -16,6 +15,16 @@ export interface PaymentSchedule {
   dueDate: string;
   amount: number;
   status: "pending" | "paid" | "overdue";
+}
+
+export interface Payment {
+  id: string;
+  invoiceId: string;
+  paymentScheduleId: string | null;
+  amount: number;
+  method: "cash" | "bank_transfer" | "card" | "e_wallet" | "other";
+  reference: string | null;
+  paidAt: string;
 }
 
 export interface Invoice {
