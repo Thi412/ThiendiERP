@@ -14,6 +14,7 @@ import {
   BarChart3,
   Zap,
   Settings,
+  HelpCircle,
 } from "lucide-react";
 
 /**
@@ -54,4 +55,5 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "Documents", href: "/documents", icon: FileText, phase: "Documents Hub v1 (Search-first Browse default landing, Dashboard tab, Bulk Actions, virtualized table, Saved Views) built; OCR and AI Document search remain later phases" },
   { label: "Automation", href: "/automation", icon: Zap, phase: "Event-triggered Task/Reminder automation built and working (creates real Activities); Email automation queues to an outbox honestly — no provider configured, wiring one is a remaining decision — CRM Core Milestone 15" },
   { label: "Settings", href: "/settings", icon: Settings, phase: "User/Role/Branch admin built (Workstream I, first slice); full SRS-024 scope is later phases" },
+  { label: "Hướng dẫn", href: "/help", icon: HelpCircle, phase: "In-app help — one reference section per module, matching what's actually built" },
 ];
