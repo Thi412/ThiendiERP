@@ -536,6 +536,7 @@ export interface Database {
           line_total: number;
           sort_order: number;
           product_type: "education" | "immigration" | "other";
+          course_category: "study_abroad" | "language_center" | null;
           created_at: string;
         };
         Insert: Partial<Database["crm"]["Tables"]["quotation_items"]["Row"]> & {
@@ -584,6 +585,7 @@ export interface Database {
           unit_price: number;
           line_total: number;
           product_type: "education" | "immigration" | "other";
+          course_category: "study_abroad" | "language_center" | null;
           sort_order: number;
           created_at: string;
         };
@@ -979,6 +981,12 @@ export interface Database {
           size_bytes: number | null;
           ai_verification_status: "pending" | "looks_correct" | "flagged" | "not_applicable";
           ai_verification_notes: string | null;
+          country: string | null;
+          expiry_date: string | null;
+          issue_date: string | null;
+          tags: string[];
+          ocr_status: "not_started" | "processing" | "completed" | "failed";
+          ai_indexed: boolean;
           uploaded_by: string | null;
           uploaded_at: string;
           deleted_at: string | null;
@@ -990,8 +998,68 @@ export interface Database {
         };
         Update: Partial<Database["documents"]["Tables"]["uploaded_files"]["Row"]>;
       };
+      saved_views: {
+        Row: {
+          id: string;
+          company_id: string;
+          user_id: string;
+          name: string;
+          filters: Json;
+          columns: Json | null;
+          icon: string | null;
+          color: string | null;
+          is_system: boolean;
+          is_default: boolean;
+          display_order: number;
+          shared: boolean;
+          pinned: boolean;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["documents"]["Tables"]["saved_views"]["Row"]> & {
+          company_id: string;
+          user_id: string;
+          name: string;
+        };
+        Update: Partial<Database["documents"]["Tables"]["saved_views"]["Row"]>;
+      };
     };
-    Views: Record<string, never>;
+    Views: {
+      hub_entries: {
+        Row: {
+          id: string;
+          version: number;
+          bucket: string;
+          storage_path: string;
+          original_filename: string | null;
+          mime_type: string | null;
+          size_bytes: number | null;
+          ai_verification_status: "pending" | "looks_correct" | "flagged" | "not_applicable";
+          country: string | null;
+          expiry_date: string | null;
+          issue_date: string | null;
+          tags: string[];
+          ocr_status: "not_started" | "processing" | "completed" | "failed";
+          ai_indexed: boolean;
+          archived: boolean;
+          uploaded_by: string | null;
+          uploaded_at: string;
+          checklist_instance_item_id: string;
+          document_label: string;
+          document_type: string | null;
+          item_status: "pending" | "uploaded" | "verified" | "rejected";
+          is_required: boolean;
+          checklist_instance_id: string;
+          module: string;
+          entity_type: string;
+          entity_id: string;
+          owner_company_id: string;
+          owner_branch_id: string;
+          entity_name: string | null;
+          entity_code: string | null;
+        };
+      };
+    };
     Functions: {
       create_checklist_instance: {
         Args: {
@@ -1012,14 +1080,33 @@ export interface Database {
           p_original_filename: string;
           p_mime_type: string;
           p_size_bytes: number;
+          p_correlation_id?: string | null;
         };
         Returns: string;
       };
       record_ai_verification: { Args: { p_uploaded_file_id: string; p_status: string; p_notes: string }; Returns: void };
-      verify_checklist_item: { Args: { p_checklist_instance_item_id: string }; Returns: void };
-      reject_checklist_item: { Args: { p_checklist_instance_item_id: string; p_reason: string }; Returns: void };
+      verify_checklist_item: {
+        Args: { p_checklist_instance_item_id: string; p_correlation_id?: string | null };
+        Returns: void;
+      };
+      reject_checklist_item: {
+        Args: { p_checklist_instance_item_id: string; p_reason: string; p_correlation_id?: string | null };
+        Returns: void;
+      };
       clone_checklist_template: { Args: { p_source_template_id: string; p_new_name: string | null }; Returns: string };
       activate_checklist_template: { Args: { p_template_id: string }; Returns: void };
+      delete_uploaded_file: {
+        Args: { p_uploaded_file_id: string; p_correlation_id?: string | null };
+        Returns: void;
+      };
+      restore_uploaded_file_version: {
+        Args: { p_checklist_instance_item_id: string; p_source_version: number; p_correlation_id?: string | null };
+        Returns: string;
+      };
+      set_uploaded_file_archived: {
+        Args: { p_uploaded_file_id: string; p_archived: boolean; p_correlation_id?: string | null };
+        Returns: void;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

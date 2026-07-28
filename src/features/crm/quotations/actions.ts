@@ -34,6 +34,7 @@ export async function createQuotation(input: CreateQuotationInput): Promise<Quot
       quantity: item.quantity,
       unit_price: item.unitPrice,
       product_type: item.productType,
+      course_category: item.productType === "education" ? (item.courseCategory ?? null) : null,
     })),
     p_valid_until: parsed.data.validUntil || null,
     p_discount_percent: parsed.data.discountPercent,

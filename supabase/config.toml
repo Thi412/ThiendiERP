@@ -29,3 +29,10 @@ enable_confirmations = false # local dev only — enable in staging/prod
 
 [realtime]
 enabled = true
+
+[analytics]
+# Disabled: logflare + vector are the two heaviest services in the local
+# stack and are not needed for local dev / CI e2e -- they were causing
+# `supabase start` to fail health checks on resource-constrained runners
+# (GitHub Codespaces default machine, GitHub Actions ubuntu-latest).
+enabled = false

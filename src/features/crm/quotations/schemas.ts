@@ -12,6 +12,7 @@ export const QuotationItemSchema = z.object({
   quantity: z.coerce.number().positive("Quantity must be greater than 0."),
   unitPrice: z.coerce.number().nonnegative("Unit price cannot be negative."),
   productType: z.enum(["education", "immigration", "other"]),
+  courseCategory: z.enum(["study_abroad", "language_center"]).optional(),
 });
 
 export const CreateQuotationSchema = z.object({
