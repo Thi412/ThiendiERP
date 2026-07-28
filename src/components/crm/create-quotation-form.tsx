@@ -13,9 +13,17 @@ interface ItemRow {
   quantity: string;
   unitPrice: string;
   productType: "education" | "immigration" | "other";
+  courseCategory: "study_abroad" | "language_center" | "";
 }
 
-const EMPTY_ROW: ItemRow = { productName: "", description: "", quantity: "1", unitPrice: "0", productType: "other" };
+const EMPTY_ROW: ItemRow = {
+  productName: "",
+  description: "",
+  quantity: "1",
+  unitPrice: "0",
+  productType: "other",
+  courseCategory: "",
+};
 
 /**
  * Create Quotation — SRS-014 (amended) §11. Line items are managed as
@@ -58,6 +66,7 @@ export function CreateQuotationForm({ opportunityId }: { opportunityId: string }
           quantity: Number(row.quantity) || 0,
           unitPrice: Number(row.unitPrice) || 0,
           productType: row.productType,
+          courseCategory: row.productType === "education" && row.courseCategory ? row.courseCategory : undefined,
         })),
       });
 
@@ -77,7 +86,7 @@ export function CreateQuotationForm({ opportunityId }: { opportunityId: string }
 
       <div className="flex flex-col gap-2">
         {items.map((row, index) => (
-          <div key={index} className="grid grid-cols-[2fr_1fr_1fr_1fr_auto] gap-2">
+          <div key={index} className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] gap-2">
             <Input
               placeholder="Product/service"
               value={row.productName}
@@ -104,6 +113,19 @@ export function CreateQuotationForm({ opportunityId }: { opportunityId: string }
               <option value="immigration">Immigration</option>
               <option value="other">Other</option>
             </select>
+            {row.productType === "education" ? (
+              <select
+                value={row.courseCategory}
+                onChange={(e) => updateItem(index, "courseCategory", e.target.value)}
+                className="h-9 rounded-md border border-border bg-background px-2 text-small outline-none focus:ring-2 focus:ring-primary"
+              >
+                <option value="">Program type...</option>
+                <option value="study_abroad">Study Abroad</option>
+                <option value="language_center">Language Center (e.g. Chinese)</option>
+              </select>
+            ) : (
+              <div />
+            )}
             <Button
               type="button"
               variant="ghost"

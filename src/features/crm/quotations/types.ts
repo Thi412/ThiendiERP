@@ -16,6 +16,7 @@ export type QuotationStatus =
   | "cancelled";
 
 export type ProductType = "education" | "immigration" | "other";
+export type CourseCategory = "study_abroad" | "language_center";
 
 export interface QuotationItem {
   id: string;
@@ -25,6 +26,7 @@ export interface QuotationItem {
   unitPrice: number;
   lineTotal: number;
   productType: ProductType;
+  courseCategory: CourseCategory | null;
 }
 
 export interface Quotation {
