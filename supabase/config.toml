@@ -3,7 +3,7 @@ project_id = "thien-di-os"
 [api]
 enabled = true
 port = 54321
-schemas = ["public", "core", "audit", "ai", "crm", "finance", "education", "immigration"]
+schemas = ["public", "core", "audit", "ai", "crm", "finance", "education", "immigration", "activities", "documents", "partners", "marketing", "hr", "automation"]
 extra_search_path = ["public", "core"]
 max_rows = 1000
 
