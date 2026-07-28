@@ -1,0 +1,34 @@
+From ce26f51abef933af649d0b431591b5d504b3df9f Mon Sep 17 00:00:00 2001
+From: Thien Di OS Build <dev@thiendi.local>
+Date: Tue, 28 Jul 2026 12:34:21 +0000
+Subject: [PATCH 2/2] =?UTF-8?q?Add=20H=C6=B0=E1=BB=9Bng=20d=E1=BA=ABn=20(H?=
+ =?UTF-8?q?elp)=20nav=20entry,=20linking=20to=20/help?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ src/components/layout/nav-items.ts | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/components/layout/nav-items.ts b/src/components/layout/nav-items.ts
+index 16d0e33..31fe93b 100644
+--- a/src/components/layout/nav-items.ts
++++ b/src/components/layout/nav-items.ts
+@@ -14,6 +14,7 @@ import {
+   BarChart3,
+   Zap,
+   Settings,
++  HelpCircle,
+ } from "lucide-react";
+ 
+ /**
+@@ -54,4 +55,5 @@ export const NAV_ITEMS: NavItem[] = [
+   { label: "Documents", href: "/documents", icon: FileText, phase: "Documents Hub v1 (Search-first Browse default landing, Dashboard tab, Bulk Actions, virtualized table, Saved Views) built; OCR and AI Document search remain later phases" },
+   { label: "Automation", href: "/automation", icon: Zap, phase: "Event-triggered Task/Reminder automation built and working (creates real Activities); Email automation queues to an outbox honestly — no provider configured, wiring one is a remaining decision — CRM Core Milestone 15" },
+   { label: "Settings", href: "/settings", icon: Settings, phase: "User/Role/Branch admin built (Workstream I, first slice); full SRS-024 scope is later phases" },
++  { label: "Hướng dẫn", href: "/help", icon: HelpCircle, phase: "In-app help — one reference section per module, matching what's actually built" },
+ ];
+-- 
+2.43.0
+
