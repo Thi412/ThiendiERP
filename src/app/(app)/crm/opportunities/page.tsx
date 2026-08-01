@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getOpportunitiesList } from "@/features/crm/queries";
 import type { Opportunity } from "@/features/crm/types";
+import { hasPermission } from "@/lib/auth/permissions";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { OpportunityListFilterBar } from "@/components/crm/opportunity-list-filter-bar";
@@ -17,6 +18,8 @@ const PAGE_SIZE = 20;
  * (default) and a read-only Kanban view (grouped by stage, no
  * stage-move affordance — that stays exclusively on the interactive
  * `/crm/pipeline` board). Reuses `Pagination` (Milestone 2) unchanged.
+ *
+ * Explicit `crm.opportunity.view` gate added (RBAC navigation audit).
  */
 export default async function OpportunityListPage({
   searchParams,
@@ -30,6 +33,16 @@ export default async function OpportunityListPage({
     view?: string;
   }>;
 }) {
+  const canView = await hasPermission("crm.opportunity.view");
+  if (!canView) {
+    return (
+      <EmptyState
+        title="No access"
+        description="You do not have crm.opportunity.view. Ask a Branch Manager, HR, CEO, or Super Admin for access."
+      />
+    );
+  }
+
   const params = await searchParams;
   const page = Number(params.page ?? "1") || 1;
   const view = params.view === "kanban" ? "kanban" : "table";

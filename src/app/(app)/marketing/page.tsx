@@ -1,14 +1,34 @@
 import Link from "next/link";
 import { getCampaigns } from "@/features/marketing/queries";
-import { CAMPAIGN_CHANNEL_LABEL, CAMPAIGN_STATUS_LABEL, CAMPAIGN_STATUS_BADGE_VARIANT } from "@/features/marketing/types";
+import {
+  CAMPAIGN_CHANNEL_LABEL,
+  CAMPAIGN_STATUS_LABEL,
+  CAMPAIGN_STATUS_BADGE_VARIANT,
+} from "@/features/marketing/types";
+import { hasPermission } from "@/lib/auth/permissions";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CreateCampaignForm } from "@/components/marketing/campaign-forms";
 
-/** Campaign List — CRM Core continuation, Milestone 12 (Marketing CRM). Replaces the Phase 8 ComingSoon placeholder. */
+/**
+ * Campaign List — CRM Core continuation, Milestone 12 (Marketing CRM).
+ * Replaces the Phase 8 ComingSoon placeholder.
+ * Explicit `marketing.campaign.view` gate + hides Create form without
+ * `marketing.campaign.create` (RBAC navigation audit).
+ */
 export default async function MarketingPage() {
-  const campaigns = await getCampaigns();
+  const canView = await hasPermission("marketing.campaign.view");
+  if (!canView) {
+    return (
+      <EmptyState
+        title="No access"
+        description="You do not have marketing.campaign.view. Ask a Branch Manager, HR, CEO, or Super Admin for access."
+      />
+    );
+  }
+
+  const [campaigns, canCreate] = await Promise.all([getCampaigns(), hasPermission("marketing.campaign.create")]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -20,7 +40,7 @@ export default async function MarketingPage() {
         </p>
       </div>
 
-      <CreateCampaignForm />
+      {canCreate && <CreateCampaignForm />}
 
       {campaigns.length === 0 ? (
         <EmptyState title="No Campaigns yet" description="Create your first Campaign to start tracking attribution." />

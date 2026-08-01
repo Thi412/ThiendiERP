@@ -1,13 +1,31 @@
 import Link from "next/link";
 import { getUniversities } from "@/features/partners/queries";
+import { hasPermission } from "@/lib/auth/permissions";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CreateUniversityForm } from "@/components/partners/create-university-form";
 
-/** University List — CRM Core continuation, Milestone 11. */
+/**
+ * University List — CRM Core continuation, Milestone 11. Same
+ * `partners.university.view` gate as Partners itself (RBAC navigation
+ * audit) + hides Create form without `partners.university.create`.
+ */
 export default async function UniversitiesPage() {
-  const universities = await getUniversities();
+  const canView = await hasPermission("partners.university.view");
+  if (!canView) {
+    return (
+      <EmptyState
+        title="No access"
+        description="You do not have partners.university.view. Ask a Branch Manager, HR, CEO, or Super Admin for access."
+      />
+    );
+  }
+
+  const [universities, canCreate] = await Promise.all([
+    getUniversities(),
+    hasPermission("partners.university.create"),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -19,7 +37,7 @@ export default async function UniversitiesPage() {
         <p className="mt-1 text-body text-neutral-700">Partner institutions Students can be placed with.</p>
       </div>
 
-      <CreateUniversityForm />
+      {canCreate && <CreateUniversityForm />}
 
       {universities.length === 0 ? (
         <EmptyState title="No Universities yet" description="Create your first University to get started." />

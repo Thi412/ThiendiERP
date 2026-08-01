@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSavedViews } from "@/features/documents-hub/queries";
 import { hasPermission } from "@/lib/auth/permissions";
+import { EmptyState } from "@/components/ui/empty-state";
 import { DocumentsBrowseShell } from "@/components/documents-hub/browse/browse-shell";
 
 /**
@@ -9,12 +10,27 @@ import { DocumentsBrowseShell } from "@/components/documents-hub/browse/browse-s
  * hằng ngày, nhân viên mở Documents chủ yếu để tìm tài liệu... không
  * phải để xem KPI"). Dashboard is now the secondary tab at
  * /documents/dashboard.
+ *
+ * Explicit `documents.checklist.view` gate added (RBAC navigation
+ * audit) — this page previously only checked `.verify` (to decide
+ * whether to show Bulk Actions), never whether the caller could see the
+ * Hub's data at all.
  */
 export default async function DocumentsBrowsePage({
   searchParams,
 }: {
   searchParams: Promise<{ status?: string; expiringWithinDays?: string }>;
 }) {
+  const canView = await hasPermission("documents.checklist.view");
+  if (!canView) {
+    return (
+      <EmptyState
+        title="No access"
+        description="You do not have documents.checklist.view. Ask a Branch Manager, HR, CEO, or Super Admin for access."
+      />
+    );
+  }
+
   const params = await searchParams;
   const [savedViews, canBulkAct] = await Promise.all([getSavedViews(), hasPermission("documents.checklist.verify")]);
 

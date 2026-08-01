@@ -151,12 +151,12 @@ export function RuleRow({ rule }: { rule: AutomationRule }) {
   );
 }
 
-export function RulesSection({ rules }: { rules: AutomationRule[] }) {
+export function RulesSection({ rules, canManage }: { rules: AutomationRule[]; canManage: boolean }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>Automation Rules</CardTitle>
-        <CreateRuleForm />
+        {canManage && <CreateRuleForm />}
       </CardHeader>
       <CardContent>
         {rules.length === 0 ? (

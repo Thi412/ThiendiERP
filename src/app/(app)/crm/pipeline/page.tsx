@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getOpportunities } from "@/features/crm/queries";
 import type { OpportunityStatus } from "@/features/crm/types";
 import { OPPORTUNITY_STATUS_LABEL } from "@/features/crm/types";
+import { hasPermission } from "@/lib/auth/permissions";
 import { OpportunityPipelineCard } from "@/components/crm/opportunity-pipeline-card";
 import { EmptyState } from "@/components/ui/empty-state";
 
@@ -13,8 +14,22 @@ const COLUMNS: OpportunityStatus[] = ["open", "proposal", "negotiation", "verbal
  * ownership rules as everywhere else in CRM), grouped into columns by
  * stage. This is the "real workspace instead of a Card on the Lead page"
  * the README has been promising since the Contract round.
+ *
+ * Explicit `crm.opportunity.view` gate added (RBAC navigation audit) —
+ * same permission as the Opportunity List, since this reads the exact
+ * same underlying data, just grouped differently.
  */
 export default async function PipelineBoardPage() {
+  const canView = await hasPermission("crm.opportunity.view");
+  if (!canView) {
+    return (
+      <EmptyState
+        title="No access"
+        description="You do not have crm.opportunity.view. Ask a Branch Manager, HR, CEO, or Super Admin for access."
+      />
+    );
+  }
+
   const opportunities = await getOpportunities();
 
   if (opportunities.length === 0) {
