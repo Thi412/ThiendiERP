@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
-import { NAV_ITEMS } from "./nav-items";
+import type { NavItem } from "./nav-items";
 import { signOut } from "@/lib/auth/actions";
 
 /**
@@ -16,13 +16,22 @@ import { signOut } from "@/lib/auth/actions";
  * Open state is lifted to AppShell so both the keyboard shortcut here AND
  * the Header's search box (SRS-006 §7: Search -> Command Palette) can
  * trigger the same single instance.
+ *
+ * `navItems` (RBAC navigation audit) — same already-permission-filtered
+ * list AppShell passes to Sidebar, not the raw NAV_ITEMS constant. Ctrl+K
+ * was letting a role jump straight to a module's URL even when Sidebar
+ * correctly hid the link — same underlying page-level gate blocked the
+ * data either way, but this closes the same "shouldn't even be
+ * suggested" gap Sidebar's own fix closed.
  */
 export function CommandPalette({
   open,
   onOpenChange,
+  navItems,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  navItems: NavItem[];
 }) {
   const router = useRouter();
 
@@ -67,7 +76,7 @@ export function CommandPalette({
             </Command.Empty>
 
             <Command.Group heading="Navigate" className="px-2 py-1 text-caption text-neutral-500">
-              {NAV_ITEMS.map((item) => (
+              {navItems.map((item) => (
                 <Command.Item
                   key={item.href}
                   onSelect={() => go(item.href)}

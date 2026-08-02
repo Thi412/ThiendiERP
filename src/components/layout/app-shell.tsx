@@ -5,6 +5,7 @@ import { Sidebar } from "./sidebar";
 import { Header } from "./header";
 import { CommandPalette } from "./command-palette";
 import { AICopilotPanel } from "./ai-copilot-panel";
+import type { NavItem } from "./nav-items";
 
 /**
  * AppShell — Phase 1 Workstream E. The full protected-area chrome: Sidebar
@@ -13,16 +14,22 @@ import { AICopilotPanel } from "./ai-copilot-panel";
  * Component) resolves auth/role/branch/notifications once and passes the
  * plain data this component needs — AppShell itself only owns UI state
  * (is the command palette open), never data-fetching.
+ *
+ * `navItems` (RBAC navigation audit) — already filtered server-side by
+ * the layout against the caller's real permissions; Sidebar renders
+ * exactly this list, never the full NAV_ITEMS constant directly.
  */
 export function AppShell({
   email,
   roleName,
   unreadNotifications,
+  navItems,
   children,
 }: {
   email: string;
   roleName: string | null;
   unreadNotifications: number;
+  navItems: NavItem[];
   children: ReactNode;
 }) {
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
@@ -37,14 +44,14 @@ export function AppShell({
       />
 
       <div className="flex flex-1 overflow-hidden">
-        <Sidebar />
+        <Sidebar items={navItems} />
 
         <main className="flex-1 overflow-y-auto p-6">{children}</main>
 
         <AICopilotPanel />
       </div>
 
-      <CommandPalette open={commandPaletteOpen} onOpenChange={setCommandPaletteOpen} />
+      <CommandPalette open={commandPaletteOpen} onOpenChange={setCommandPaletteOpen} navItems={navItems} />
     </div>
   );
 }

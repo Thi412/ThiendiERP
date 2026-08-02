@@ -1,4 +1,6 @@
 import { getAutomationRules, getEmailOutbox } from "@/features/automation/queries";
+import { hasPermission } from "@/lib/auth/permissions";
+import { EmptyState } from "@/components/ui/empty-state";
 import { RulesSection } from "@/components/automation/rules-section";
 import { EmailOutboxSection } from "@/components/automation/email-outbox-section";
 
@@ -7,9 +9,26 @@ import { EmailOutboxSection } from "@/components/automation/email-outbox-section
  * roadmap. Task/Reminder automation are real, working features (both
  * create real Activities via the existing engine). Email automation
  * stops at a real, honest point — see EmailOutboxSection's own comment.
+ *
+ * Explicit `automation.rule.view` gate + hides the New Rule form without
+ * `automation.rule.manage` (RBAC navigation audit).
  */
 export default async function AutomationPage() {
-  const [rules, emailOutbox] = await Promise.all([getAutomationRules(), getEmailOutbox()]);
+  const canView = await hasPermission("automation.rule.view");
+  if (!canView) {
+    return (
+      <EmptyState
+        title="No access"
+        description="You do not have automation.rule.view. Ask a Branch Manager, HR, CEO, or Super Admin for access."
+      />
+    );
+  }
+
+  const [rules, emailOutbox, canManage] = await Promise.all([
+    getAutomationRules(),
+    getEmailOutbox(),
+    hasPermission("automation.rule.manage"),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -21,7 +40,7 @@ export default async function AutomationPage() {
         </p>
       </div>
 
-      <RulesSection rules={rules} />
+      <RulesSection rules={rules} canManage={canManage} />
       <EmailOutboxSection entries={emailOutbox} />
     </div>
   );

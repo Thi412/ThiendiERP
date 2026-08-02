@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCasesList } from "@/features/immigration/queries";
 import type { ImmigrationCase } from "@/features/immigration/types";
+import { hasPermission } from "@/lib/auth/permissions";
 import { EmptyState } from "@/components/ui/empty-state";
 import { CaseListFilterBar } from "@/components/immigration/case-list-filter-bar";
 import { CaseListTable } from "@/components/immigration/case-list-table";
@@ -14,12 +15,24 @@ const PAGE_SIZE = 20;
  * still only ever CREATED by the Immigration ContractSigned subscriber —
  * this milestone adds the first real Case mutation (updateCaseStatus, on
  * the Detail page), not Case creation.
+ *
+ * Explicit `immigration.case.view` gate added (RBAC navigation audit).
  */
 export default async function ImmigrationPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; status?: string; sortBy?: string; sortDir?: string; page?: string }>;
 }) {
+  const canView = await hasPermission("immigration.case.view");
+  if (!canView) {
+    return (
+      <EmptyState
+        title="No access"
+        description="You do not have immigration.case.view. Ask a Branch Manager, HR, CEO, or Super Admin for access."
+      />
+    );
+  }
+
   const params = await searchParams;
   const page = Number(params.page ?? "1") || 1;
 
