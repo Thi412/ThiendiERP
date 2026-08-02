@@ -10,27 +10,17 @@ import { PerformanceSection } from "@/components/hr/performance-section";
  * placeholder. "Employee" and "Role" are not built here — core.users and
  * core.roles/permissions already cover both, since Phase 1. This page
  * covers what's genuinely new: Departments, Leave, Performance Reviews.
- *
- * Unlike other modules, this page is NOT gated behind a single .view
- * permission for the whole page — every employee has a legitimate
- * reason to be here (requesting their own Leave), which is exactly what
- * hr.leave_requests' own RLS policy already allows (self-scope, no
- * separate .view permission needed). Only the Departments section is
- * conditionally hidden without hr.department.view (RBAC navigation
- * audit) — it previously rendered for everyone regardless.
  */
 export default async function HrPage() {
   const context = await getCurrentUserContext();
 
-  const [departments, leaveRequests, performanceReviews, canViewDepartments, canCreateDepartment, canApproveLeave] =
-    await Promise.all([
-      getDepartments(),
-      getLeaveRequests(),
-      getPerformanceReviews(),
-      hasPermission("hr.department.view"),
-      hasPermission("hr.department.create"),
-      hasPermission("hr.leave.approve"),
-    ]);
+  const [departments, leaveRequests, performanceReviews, canCreateDepartment, canApproveLeave] = await Promise.all([
+    getDepartments(),
+    getLeaveRequests(),
+    getPerformanceReviews(),
+    hasPermission("hr.department.create"),
+    hasPermission("hr.leave.approve"),
+  ]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -41,7 +31,7 @@ export default async function HrPage() {
         </p>
       </div>
 
-      {canViewDepartments && <DepartmentsSection departments={departments} canCreate={canCreateDepartment} />}
+      <DepartmentsSection departments={departments} canCreate={canCreateDepartment} />
       <LeaveSection leaveRequests={leaveRequests} currentUserId={context?.userId ?? ""} canApprove={canApproveLeave} />
       <PerformanceSection reviews={performanceReviews} currentUserId={context?.userId ?? ""} />
     </div>

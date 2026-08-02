@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getLeads } from "@/features/crm/queries";
 import type { Lead } from "@/features/crm/types";
-import { hasPermission } from "@/lib/auth/permissions";
 import { buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { LeadListFilterBar } from "@/components/crm/lead-list-filter-bar";
@@ -17,12 +16,6 @@ const PAGE_SIZE = 20;
  * Only the current user's own Leads are ever returned here — RLS
  * (migration 013), not this page or its filters, enforces that; a filter
  * only narrows within what the caller can already see, never expands it.
- *
- * Explicit `crm.lead.view` gate added (RBAC navigation audit) — without
- * this, a user lacking the permission still loaded this page and simply
- * saw an empty list (RLS silently returning zero rows), which reads as
- * "no Leads exist yet" rather than "you don't have access" — confusing,
- * even though no data ever actually leaked.
  */
 export default async function CrmPage({
   searchParams,
@@ -36,16 +29,6 @@ export default async function CrmPage({
     page?: string;
   }>;
 }) {
-  const canView = await hasPermission("crm.lead.view");
-  if (!canView) {
-    return (
-      <EmptyState
-        title="No access"
-        description="You do not have crm.lead.view. Ask a Branch Manager, HR, CEO, or Super Admin for access."
-      />
-    );
-  }
-
   const params = await searchParams;
   const page = Number(params.page ?? "1") || 1;
 

@@ -7,8 +7,6 @@ import {
   getMissingDocuments,
 } from "@/features/documents-hub/queries";
 import { buttonVariants } from "@/components/ui/button";
-import { hasPermission } from "@/lib/auth/permissions";
-import { EmptyState } from "@/components/ui/empty-state";
 import {
   SummaryStrip,
   RecentlyUploadedWidget,
@@ -26,21 +24,8 @@ import {
  * documents.hub_entries (migration 085) or the Checklist Engine's own
  * tables directly — no new document storage, the existing, frozen
  * Document Checklist Engine remains the single source of truth.
- *
- * Same `documents.checklist.view` gate as Browse (RBAC navigation
- * audit).
  */
 export default async function DocumentsHubDashboardPage() {
-  const canView = await hasPermission("documents.checklist.view");
-  if (!canView) {
-    return (
-      <EmptyState
-        title="No access"
-        description="You do not have documents.checklist.view. Ask a Branch Manager, HR, CEO, or Super Admin for access."
-      />
-    );
-  }
-
   const [summary, recentlyUploaded, pendingVerification, expiring, missing] = await Promise.all([
     getHubDashboardSummary(),
     getRecentlyUploaded(),

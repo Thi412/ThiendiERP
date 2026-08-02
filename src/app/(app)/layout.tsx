@@ -1,10 +1,8 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentUserContext } from "@/lib/auth/current-user-context";
-import { getCurrentUserPermissions } from "@/lib/auth/permissions";
 import { signOut } from "@/lib/auth/actions";
 import { AppShell } from "@/components/layout/app-shell";
-import { NAV_ITEMS } from "@/components/layout/nav-items";
 
 /**
  * Protected route shell — Phase 1 Workstreams C + E.
@@ -59,24 +57,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     .eq("user_id", context.userId)
     .eq("status", "pending");
 
-  // RBAC navigation audit — the sidebar previously rendered every
-  // NAV_ITEMS entry unconditionally, regardless of the caller's actual
-  // permissions (RLS still protected the underlying data either way, but
-  // a role with none of the relevant permissions saw a full menu of
-  // links to pages that would only ever show "No access" or a silently
-  // empty list). Computed once, here, server-side — never sent to the
-  // client as a raw permission list, only as the already-filtered menu.
-  const permissions = await getCurrentUserPermissions();
-  const visibleNavItems = NAV_ITEMS.filter(
-    (item) => !item.requiredPermission || permissions.includes(item.requiredPermission),
-  );
-
   return (
     <AppShell
       email={authUser.email ?? ""}
       roleName={context.roleName}
       unreadNotifications={unreadNotifications ?? 0}
-      navItems={visibleNavItems}
     >
       {children}
     </AppShell>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
-import type { NavItem } from "./nav-items";
+import { NAV_ITEMS } from "./nav-items";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,13 +13,8 @@ import { cn } from "@/lib/utils";
  * state for Phase 1; persisting it across sessions (a cookie or
  * core.settings-backed preference) is a small future improvement, not a
  * blocker for anything downstream.
- *
- * `items` (RBAC navigation audit) — passed down from AppShell, already
- * filtered server-side against the caller's real permissions. This
- * component never imports NAV_ITEMS directly, so it can't accidentally
- * render an unfiltered menu again.
  */
-export function Sidebar({ items }: { items: NavItem[] }) {
+export function Sidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
 
@@ -28,9 +23,9 @@ export function Sidebar({ items }: { items: NavItem[] }) {
   // match a pathname like /crm/opportunities/abc123 under a naive
   // startsWith check; picking the most specific match resolves the
   // ambiguity generically, without special-casing any one section).
-  const activeHref = items
-    .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
-    .sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const activeHref = NAV_ITEMS.filter(
+    (item) => pathname === item.href || pathname.startsWith(`${item.href}/`),
+  ).sort((a, b) => b.href.length - a.href.length)[0]?.href;
 
   return (
     <aside
@@ -40,7 +35,7 @@ export function Sidebar({ items }: { items: NavItem[] }) {
       )}
     >
       <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-        {items.map((item) => {
+        {NAV_ITEMS.map((item) => {
           const active = item.href === activeHref;
           const Icon = item.icon;
 

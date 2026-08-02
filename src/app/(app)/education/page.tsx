@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getStudentsList } from "@/features/education/queries";
 import type { Student } from "@/features/education/types";
-import { hasPermission } from "@/lib/auth/permissions";
 import { EmptyState } from "@/components/ui/empty-state";
 import { StudentListFilterBar } from "@/components/education/student-list-filter-bar";
 import { StudentListTable } from "@/components/education/student-list-table";
@@ -16,24 +15,12 @@ const PAGE_SIZE = 20;
  * Education ContractSigned subscriber (never by a Server Action here) —
  * this milestone adds the first real Student mutation
  * (updateStudentStatus, on the Detail page), not Student creation.
- *
- * Explicit `education.student.view` gate added (RBAC navigation audit).
  */
 export default async function EducationPage({
   searchParams,
 }: {
   searchParams: Promise<{ q?: string; status?: string; sortBy?: string; sortDir?: string; page?: string }>;
 }) {
-  const canView = await hasPermission("education.student.view");
-  if (!canView) {
-    return (
-      <EmptyState
-        title="No access"
-        description="You do not have education.student.view. Ask a Branch Manager, HR, CEO, or Super Admin for access."
-      />
-    );
-  }
-
   const params = await searchParams;
   const page = Number(params.page ?? "1") || 1;
 

@@ -1,32 +1,15 @@
 import Link from "next/link";
 import { getPartners } from "@/features/partners/queries";
 import { PARTNER_TYPE_LABEL } from "@/features/partners/types";
-import { hasPermission } from "@/lib/auth/permissions";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { CreatePartnerForm } from "@/components/partners/create-partner-form";
 import { buttonVariants } from "@/components/ui/button";
 
-/**
- * Partner List — CRM Core continuation, Milestone 11.
- * Explicit `partners.partner.view` gate + hides Create form when the
- * caller lacks `partners.partner.create` (RBAC navigation audit) — the
- * form previously rendered unconditionally for every role that could
- * even reach this page.
- */
+/** Partner List — CRM Core continuation, Milestone 11. */
 export default async function PartnersPage() {
-  const canView = await hasPermission("partners.partner.view");
-  if (!canView) {
-    return (
-      <EmptyState
-        title="No access"
-        description="You do not have partners.partner.view. Ask a Branch Manager, HR, CEO, or Super Admin for access."
-      />
-    );
-  }
-
-  const [partners, canCreate] = await Promise.all([getPartners(), hasPermission("partners.partner.create")]);
+  const partners = await getPartners();
 
   return (
     <div className="flex flex-col gap-6">
@@ -40,7 +23,7 @@ export default async function PartnersPage() {
         </Link>
       </div>
 
-      {canCreate && <CreatePartnerForm />}
+      <CreatePartnerForm />
 
       {partners.length === 0 ? (
         <EmptyState title="No Partners yet" description="Create your first Partner to get started." />
