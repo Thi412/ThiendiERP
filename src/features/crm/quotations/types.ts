@@ -27,6 +27,7 @@ export interface QuotationItem {
   lineTotal: number;
   productType: ProductType;
   courseCategory: CourseCategory | null;
+  country: string | null;
 }
 
 export interface Quotation {

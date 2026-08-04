@@ -537,6 +537,7 @@ export interface Database {
           sort_order: number;
           product_type: "education" | "immigration" | "other";
           course_category: "study_abroad" | "language_center" | null;
+          country: string | null;
           created_at: string;
         };
         Insert: Partial<Database["crm"]["Tables"]["quotation_items"]["Row"]> & {
@@ -586,6 +587,7 @@ export interface Database {
           line_total: number;
           product_type: "education" | "immigration" | "other";
           course_category: "study_abroad" | "language_center" | null;
+          country: string | null;
           sort_order: number;
           created_at: string;
         };
