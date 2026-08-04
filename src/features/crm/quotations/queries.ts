@@ -10,6 +10,7 @@ function toQuotationItem(row: {
   line_total: number;
   product_type: QuotationItem["productType"];
   course_category: QuotationItem["courseCategory"];
+  country: string | null;
 }): QuotationItem {
   return {
     id: row.id,
@@ -20,6 +21,7 @@ function toQuotationItem(row: {
     lineTotal: row.line_total,
     productType: row.product_type,
     courseCategory: row.course_category,
+    country: row.country,
   };
 }
 
@@ -47,7 +49,7 @@ export async function getQuotationsForOpportunity(opportunityId: string): Promis
   const { data: items, error: itemsError } = await supabase
     .schema("crm")
     .from("quotation_items")
-    .select("id, quotation_id, product_name, description, quantity, unit_price, line_total, product_type, course_category")
+    .select("id, quotation_id, product_name, description, quantity, unit_price, line_total, product_type, course_category, country")
     .in(
       "quotation_id",
       quotations.map((q) => q.id),

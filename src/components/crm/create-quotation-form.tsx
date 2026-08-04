@@ -14,6 +14,7 @@ interface ItemRow {
   unitPrice: string;
   productType: "education" | "immigration" | "other";
   courseCategory: "study_abroad" | "language_center" | "";
+  country: string;
 }
 
 const EMPTY_ROW: ItemRow = {
@@ -23,6 +24,7 @@ const EMPTY_ROW: ItemRow = {
   unitPrice: "0",
   productType: "other",
   courseCategory: "",
+  country: "",
 };
 
 /**
@@ -67,6 +69,7 @@ export function CreateQuotationForm({ opportunityId }: { opportunityId: string }
           unitPrice: Number(row.unitPrice) || 0,
           productType: row.productType,
           courseCategory: row.productType === "education" && row.courseCategory ? row.courseCategory : undefined,
+          country: row.productType === "education" && row.courseCategory === "study_abroad" && row.country ? row.country : undefined,
         })),
       });
 
@@ -86,7 +89,7 @@ export function CreateQuotationForm({ opportunityId }: { opportunityId: string }
 
       <div className="flex flex-col gap-2">
         {items.map((row, index) => (
-          <div key={index} className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] gap-2">
+          <div key={index} className="grid grid-cols-[2fr_1fr_1fr_1fr_1fr_1fr_auto] gap-2">
             <Input
               placeholder="Product/service"
               value={row.productName}
@@ -122,6 +125,21 @@ export function CreateQuotationForm({ opportunityId }: { opportunityId: string }
                 <option value="">Program type...</option>
                 <option value="study_abroad">Study Abroad</option>
                 <option value="language_center">Language Center (e.g. Chinese)</option>
+              </select>
+            ) : (
+              <div />
+            )}
+            {row.productType === "education" && row.courseCategory === "study_abroad" ? (
+              <select
+                value={row.country}
+                onChange={(e) => updateItem(index, "country", e.target.value)}
+                className="h-9 rounded-md border border-border bg-background px-2 text-small outline-none focus:ring-2 focus:ring-primary"
+              >
+                <option value="">Country...</option>
+                <option value="Canada">Canada</option>
+                <option value="France">France</option>
+                <option value="Belgium">Belgium</option>
+                <option value="Taiwan">Taiwan</option>
               </select>
             ) : (
               <div />
